@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Log in</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --text: #f7f5ff;
+      --muted: #a7a5b5;
+      --purple: #a855f7;
+      --blue: #4f7cff;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      font-family: system-ui, sans-serif;
+      background:
+        radial-gradient(ellipse at 15% 0%, rgba(107, 54, 184, 0.2), transparent 34rem),
+        radial-gradient(ellipse at 100% 90%, rgba(43, 74, 173, 0.14), transparent 30rem),
+        #101116;
+      color: var(--text);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      margin: 0;
+      padding: 1.25rem;
+    }
+
+    .card {
+      position: relative;
+      overflow: hidden;
+      background: linear-gradient(145deg, rgba(42, 31, 62, 0.97), rgba(25, 27, 40, 0.98) 60%, rgba(24, 29, 46, 0.98));
+      border: 1px solid rgba(177, 115, 255, 0.22);
+      padding: clamp(1.75rem, 6vw, 2.5rem);
+      border-radius: 20px;
+      box-shadow: 0 22px 65px rgba(0, 0, 0, 0.38);
+      width: 100%;
+      max-width: 400px;
+    }
+
+    .eyebrow {
+      display: inline-block;
+      color: #d3a8ff;
+      font-size: 0.75rem;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      margin-bottom: 0.8rem;
+    }
+
+    h1 { margin: 0; font-size: 1.8rem; }
+
+    .intro {
+      color: var(--muted);
+      margin: 0.6rem 0 1.5rem;
+      line-height: 1.5;
+    }
+
+    label {
+      display: block;
+      margin-top: 1rem;
+      font-weight: 600;
+      font-size: 0.9rem;
+    }
+
+    input {
+      width: 100%;
+      padding: 0.8rem 0.9rem;
+      margin-top: 0.45rem;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 9px;
+      background: rgba(14, 15, 21, 0.65);
+      color: var(--text);
+      font: inherit;
+      transition: border-color 160ms ease, box-shadow 160ms ease;
+    }
+
+    input:focus {
+      outline: none;
+      border-color: #a855f7;
+      box-shadow: 0 0 0 3px rgba(168, 85, 247, 0.18);
+    }
+
+    button {
+      width: 100%;
+      margin-top: 1.5rem;
+      padding: 0.8rem;
+      background: linear-gradient(110deg, var(--blue), var(--purple));
+      color: white;
+      border: none;
+      border-radius: 9px;
+      font: inherit;
+      font-weight: 700;
+      cursor: pointer;
+      transition: filter 160ms ease, transform 160ms ease;
+    }
+
+    button:hover { filter: brightness(1.12); transform: translateY(-1px); }
+
+    .error {
+      background: rgba(127, 29, 48, 0.3);
+      border: 1px solid rgba(248, 113, 113, 0.3);
+      color: #fecaca;
+      padding: 0.75rem;
+      border-radius: 9px;
+      line-height: 1.45;
+    }
+
+    a { color: #d3a8ff; }
+    a:hover { color: #e6d3ff; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <span class="eyebrow">Your training space</span>
+    <h1>Log in</h1>
+    <p class="intro">Sign in to continue to your workout dashboard.</p>
+
+    {% if form.errors %}
+      <p class="error">Your username or password is incorrect. Please try again.</p>
+    {% endif %}
+    {% for message in messages %}
+      <p class="intro">{{ message }}</p>
+    {% endfor %}
+
+    <form method="post">
+      {% csrf_token %}
+
+      <label for="username">Username</label>
+      <input type="text" id="username" name="username" required autofocus>
+
+      <label for="password">Password</label>
+      <input type="password" id="password" name="password" autocomplete="current-password" required>
+
+      <input type="hidden" name="next" value="{{ next }}">
+
+      <button type="submit">Log in</button>
+    </form>
+    <p class="intro">Not registered yet? <a href="{% url 'create_account' %}">Create an account</a></p>
+  </div>
+</body>
+</html>
