@@ -194,10 +194,15 @@
     </div>
 
     <div class="grid">
-      <div class="tile">
-        <h3>Browse Exercises</h3>
-        <p>Placeholder for a feature.</p>
-      </div>
+      <a class="tile" href="{% url 'exercise_catalogue' %}">
+  <h3>Browse Exercises</h3>
+  <p>Browse and search the exercise catalogue.</p>
+</a>
+
+<a class="tile" href="{% url 'manage_exercises' %}">
+  <h3>Manage Exercises</h3>
+  <p>Add, edit and manage exercises (admins only).</p>
+</a>
       <a class="tile" href="{% url 'personal_records' %}">
         <h3>View Personal Records</h3>
         <p>View your lifting and workout progress.</p>

@@ -1,0 +1,78 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Exercise Catalogue</title>
+    <style>
+        body {
+            background: #121212;
+            color: white;
+            font-family: Arial, sans-serif;
+            padding: 40px;
+        }
+        h1 { color: #a78bfa; }
+        input, button {
+            padding: 12px;
+            border-radius: 6px;
+            border: none;
+        }
+        button {
+            background: #7c3aed;
+            color: white;
+            cursor: pointer;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 25px;
+        }
+        th, td {
+            padding: 15px;
+            border-bottom: 1px solid #333;
+            text-align: left;
+        }
+        th { background: #252525; }
+        a { color: #a78bfa; }
+    </style>
+</head>
+<body>
+
+<a href="/">Back to Dashboard</a>
+
+<h1>Exercise Catalogue</h1>
+
+<form method="GET">
+    <input type="text" name="search"
+           placeholder="Search exercises..."
+           value="{{ search }}">
+    <button type="submit">Search</button>
+</form>
+
+<table>
+    <thead>
+        <tr>
+            <th>Exercise</th>
+            <th>Movement Category</th>
+            <th>Bodyweight</th>
+            <th>Description</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for exercise in exercises %}
+        <tr>
+            <td>{{ exercise.1 }}</td>
+            <td>{{ exercise.2 }}</td>
+            <td>{{ exercise.3|yesno:"Yes,No" }}</td>
+            <td>{{ exercise.4|default_if_none:"" }}</td>
+        </tr>
+        {% empty %}
+        <tr>
+            <td colspan="4">No exercises found.</td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+
+</body>
+</html>

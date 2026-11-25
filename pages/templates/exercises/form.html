@@ -1,0 +1,87 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Exercise Form</title>
+    <style>
+        body {
+            background: #121212;
+            color: white;
+            font-family: Arial, sans-serif;
+            padding: 40px;
+        }
+        h1 { color: #a78bfa; }
+        a { color: #a78bfa; }
+        form { max-width: 450px; }
+        label {
+            display: block;
+            margin-top: 15px;
+            margin-bottom: 8px;
+        }
+        input:not([type="checkbox"]), textarea {
+            width: 100%;
+            padding: 12px;
+            background: #252525;
+            color: white;
+            border: 1px solid #444;
+            border-radius: 6px;
+            box-sizing: border-box;
+        }
+        button {
+            background: #7c3aed;
+            color: white;
+            padding: 12px 20px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            margin-top: 20px;
+        }
+        .error { color: #f87171; }
+    </style>
+</head>
+<body>
+
+<a href="{% url 'manage_exercises' %}">Back to Manage Exercises</a>
+
+<h1>
+    {% if exercise %}
+        Edit Exercise
+    {% else %}
+        Add Exercise
+    {% endif %}
+</h1>
+
+{% if error %}
+<p class="error">{{ error }}</p>
+{% endif %}
+
+<form method="POST">
+    {% csrf_token %}
+
+    <label>Exercise Name</label>
+    <input type="text" name="name"
+           value="{{ exercise.1 }}"
+           maxlength="100" required>
+
+    <label>Movement Category</label>
+    <input type="text" name="category"
+           value="{{ exercise.2 }}"
+           maxlength="50" required>
+
+    <label>Description</label>
+    <textarea name="description"
+              maxlength="255"
+              rows="4">{{ exercise.3|default_if_none:"" }}</textarea>
+
+    <label>
+        <input type="checkbox" name="bodyweight"
+               {% if exercise.4 %}checked{% endif %}>
+        Bodyweight Exercise
+    </label>
+
+    <button type="submit">Save Exercise</button>
+</form>
+
+</body>
+</html>

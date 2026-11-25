@@ -1,0 +1,107 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Manage Exercises</title>
+    <style>
+        body {
+            background: #121212;
+            color: white;
+            font-family: Arial, sans-serif;
+            padding: 40px;
+        }
+        h1 { color: #a78bfa; }
+        a { color: #a78bfa; }
+        button, .btn {
+            background: #7c3aed;
+            color: white;
+            padding: 10px 15px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            text-decoration: none;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 25px;
+        }
+        th, td {
+            padding: 12px;
+            border-bottom: 1px solid #333;
+            text-align: left;
+        }
+        th { background: #252525; }
+        .active { color: #4ade80; }
+        .inactive { color: #f87171; }
+        form { display: inline; }
+    </style>
+</head>
+<body>
+
+<a href="/">Back to Dashboard</a>
+
+<h1>Manage Exercises</h1>
+
+<a class="btn" href="{% url 'add_exercise' %}">
+    Add Exercise
+</a>
+
+<table>
+    <thead>
+        <tr>
+            <th>Name</th>
+            <th>Category</th>
+            <th>Bodyweight</th>
+            <th>Description</th>
+            <th>Status</th>
+            <th>Date Added</th>
+            <th>Maintainer</th>
+            <th>Actions</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for exercise in exercises %}
+        <tr>
+            <td>{{ exercise.1 }}</td>
+            <td>{{ exercise.2 }}</td>
+            <td>{{ exercise.3|yesno:"Yes,No" }}</td>
+            <td>{{ exercise.4|default_if_none:"" }}</td>
+            <td>
+                {% if exercise.5 %}
+                <span class="active">Active</span>
+                {% else %}
+                <span class="inactive">Inactive</span>
+                {% endif %}
+            </td>
+            <td>{{ exercise.6 }}</td>
+            <td>{{ exercise.7 }} {{ exercise.8 }}</td>
+            <td>
+                <a href="{% url 'edit_exercise' exercise.0 %}">
+                    Edit
+                </a>
+
+                <form method="POST"
+                      action="{% url 'toggle_exercise' exercise.0 %}">
+                    {% csrf_token %}
+                    <button type="submit">
+                        {% if exercise.5 %}
+                        Deactivate
+                        {% else %}
+                        Reactivate
+                        {% endif %}
+                    </button>
+                </form>
+            </td>
+        </tr>
+        {% empty %}
+        <tr>
+            <td colspan="8">No exercises available.</td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+
+</body>
+</html>
