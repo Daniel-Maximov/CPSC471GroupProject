@@ -20,6 +20,31 @@ class CreateAccountForm(forms.Form):
             self.add_error("password_confirm", "Passwords do not match.")
         return cleaned_data
 
+class CreateAdminForm(CreateAccountForm):
+    role = forms.CharField(max_length = 50)
+    permission_level = forms.IntegerField(min_value=1, max_value=4)
+
+class CreateMemberForm(forms.Form):
+    date_of_birth = forms.DateField(
+        widget=forms.DateInput(attrs={"type": "date"})
+    )
+    sex = forms.ChoiceField(choices=[("M", "Male"), ("F", "Female"), ("O", "Other")])
+    height = forms.IntegerField(min_value=1)
+    training_experience_level = forms.TypedChoiceField(
+        choices=[
+            (1, "Beginner"),
+            (2, "Novice"),
+            (3, "Intermediate"),
+            (4, "Advanced"),
+        ],
+        coerce=int,
+    )
+    preferred_units = forms.TypedChoiceField( # TODO FIX
+        choices=[(1, "Metric"), (2, "Imperial")],
+        coerce=int,
+    )
+
 class LoginForm(forms.Form):
     username = forms.CharField(max_length=50)
     password = forms.CharField(widget=forms.PasswordInput)
+

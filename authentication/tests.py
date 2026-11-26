@@ -16,6 +16,7 @@ class CreateAccountTests(SimpleTestCase):
 
     def test_create_account_inserts_hashed_password_and_redirects(self):
         raw_password = "Strong-test-password-741!"
+        self.cursor.lastrowid = 42
 
         with patch(
             "authentication.views.connection.cursor",
@@ -34,13 +35,18 @@ class CreateAccountTests(SimpleTestCase):
                 },
             )
 
-        self.assertRedirects(response, reverse("login"))
+        self.assertRedirects(
+            response,
+            reverse("member_setup"),
+            fetch_redirect_response=False,
+        )
+        self.assertEqual(self.client.session["AccountId"], 42)
         cursor.assert_called_once()
         query, parameters = self.cursor.execute.call_args.args
         self.assertIn("INSERT INTO ACCOUNT", query)
         self.assertEqual(
             parameters[:5],
-            ("newuser", "New", None, "User", "newuser@example.com"),
+            ["newuser", "New", None, "User", "newuser@example.com"],
         )
         self.assertTrue(check_password(raw_password, parameters[5]))
 

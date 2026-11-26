@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Set Up Your Profile</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --text: #f7f5ff;
+      --muted: #a7a5b5;
+      --purple: #a855f7;
+      --blue: #4f7cff;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      min-height: 100vh;
+      margin: 0;
+      padding: 1.25rem;
+      display: grid;
+      place-items: center;
+      color: var(--text);
+      font-family: system-ui, sans-serif;
+      background:
+        radial-gradient(ellipse at 15% 0%, rgba(107, 54, 184, 0.2), transparent 34rem),
+        radial-gradient(ellipse at 100% 90%, rgba(43, 74, 173, 0.14), transparent 30rem),
+        #101116;
+    }
+
+    main {
+      width: 100%;
+      max-width: 560px;
+      padding: clamp(1.5rem, 5vw, 2.5rem);
+      border: 1px solid rgba(177, 115, 255, 0.22);
+      border-radius: 20px;
+      background: linear-gradient(145deg, rgba(42, 31, 62, 0.97), rgba(25, 27, 40, 0.98));
+      box-shadow: 0 22px 65px rgba(0, 0, 0, 0.38);
+    }
+
+    .eyebrow {
+      color: #d3a8ff;
+      font-size: 0.75rem;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+    }
+
+    h1 { margin: 0.5rem 0; }
+    .intro { margin: 0 0 1.5rem; color: var(--muted); line-height: 1.5; }
+    .field { margin-top: 1.1rem; }
+    .field > label, legend { display: block; margin-bottom: 0.45rem; font-weight: 600; }
+
+    input[type="date"],
+    input[type="number"],
+    select {
+      width: 100%;
+      padding: 0.8rem 0.9rem;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 9px;
+      background: rgba(14, 15, 21, 0.65);
+      color: var(--text);
+      font: inherit;
+    }
+
+    input:focus, select:focus {
+      outline: none;
+      border-color: var(--purple);
+      box-shadow: 0 0 0 3px rgba(168, 85, 247, 0.18);
+    }
+
+    fieldset { margin: 1.1rem 0 0; padding: 0; border: 0; }
+    .choice-row { display: flex; flex-wrap: wrap; gap: 0.7rem; }
+    .choice {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.7rem 0.9rem;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 9px;
+      background: rgba(14, 15, 21, 0.45);
+      cursor: pointer;
+    }
+
+    .units-switch {
+      display: inline-flex;
+      gap: 0.25rem;
+      padding: 0.25rem;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 999px;
+      background: rgba(14, 15, 21, 0.65);
+    }
+
+    .units-switch input {
+      position: absolute;
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .units-switch label {
+      padding: 0.55rem 1rem;
+      border-radius: 999px;
+      color: var(--muted);
+      cursor: pointer;
+    }
+
+    .units-switch input:checked + label {
+      color: white;
+      background: linear-gradient(110deg, var(--blue), var(--purple));
+    }
+
+    .units-switch input:focus-visible + label {
+      outline: 2px solid white;
+      outline-offset: 2px;
+    }
+
+    .errorlist { color: #fecaca; }
+
+    button {
+      width: 100%;
+      margin-top: 1.6rem;
+      padding: 0.85rem;
+      border: 0;
+      border-radius: 9px;
+      color: white;
+      background: linear-gradient(110deg, var(--blue), var(--purple));
+      font: inherit;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    button:hover { filter: brightness(1.12); }
+  </style>
+</head>
+<body>
+  <main>
+    <span class="eyebrow">One last step</span>
+    <h1>Set up your member profile</h1>
+    <p class="intro">Tell us a little about yourself so we can tailor your training experience.</p>
+
+    <form method="post">
+      {% csrf_token %}
+      {% if form.non_field_errors %}{{ form.non_field_errors }}{% endif %}
+
+      <div class="field">
+        <label for="date_of_birth">Date of birth</label>
+        <input id="date_of_birth" name="date_of_birth" type="date"
+               value="{{ form.date_of_birth.value|default:'' }}" required>
+        {{ form.date_of_birth.errors }}
+      </div>
+
+      <fieldset>
+        <legend>Sex</legend>
+        <div class="choice-row">
+          <label class="choice">
+            <input type="radio" name="sex" value="M" required
+                   {% if form.sex.value == "M" %}checked{% endif %}>
+            Male (M)
+          </label>
+          <label class="choice">
+            <input type="radio" name="sex" value="F"
+                   {% if form.sex.value == "F" %}checked{% endif %}>
+            Female (F)
+          </label>
+          <label class="choice">
+            <input type="radio" name="sex" value="O"
+                   {% if form.sex.value == "O" %}checked{% endif %}>
+            Other (O)
+          </label>
+        </div>
+        {{ form.sex.errors }}
+      </fieldset>
+
+      <div class="field">
+        <label for="height">Height <span id="height-unit">(cm)</span></label>
+        <input id="height" name="height" type="number" min="1" step="any"
+               value="{{ form.height.value|default:'' }}" required>
+        {{ form.height.errors }}
+      </div>
+
+      <div class="field">
+        <label for="training_experience_level">Training experience</label>
+        <select id="training_experience_level" name="training_experience_level" required>
+          <option value="">Choose your experience level</option>
+          <option value="1" {% if form.training_experience_level.value == "1" or form.training_experience_level.value == 1 %}selected{% endif %}>Beginner</option>
+          <option value="2" {% if form.training_experience_level.value == "2" or form.training_experience_level.value == 2 %}selected{% endif %}>Novice</option>
+          <option value="3" {% if form.training_experience_level.value == "3" or form.training_experience_level.value == 3 %}selected{% endif %}>Intermediate</option>
+          <option value="4" {% if form.training_experience_level.value == "4" or form.training_experience_level.value == 4 %}selected{% endif %}>Advanced</option>
+        </select>
+        {{ form.training_experience_level.errors }}
+      </div>
+
+      <fieldset>
+        <legend>Preferred units</legend>
+        <div class="units-switch" role="radiogroup" aria-label="Preferred units">
+          <input id="units-metric" type="radio" name="preferred_units" value="1"
+                 {% if not form.preferred_units.value or form.preferred_units.value == "1" or form.preferred_units.value == 1 %}checked{% endif %}>
+          <label for="units-metric">Metric</label>
+          <input id="units-imperial" type="radio" name="preferred_units" value="2"
+                 {% if form.preferred_units.value == "2" or form.preferred_units.value == 2 %}checked{% endif %}>
+          <label for="units-imperial">Imperial</label>
+        </div>
+        {{ form.preferred_units.errors }}
+      </fieldset>
+
+      <button type="submit">Save profile</button>
+    </form>
+  </main>
+
+  <script>
+    const heightUnit = document.getElementById("height-unit");
+    const unitOptions = document.querySelectorAll('input[name="preferred_units"]');
+
+    function updateHeightUnit() {
+      heightUnit.textContent = document.getElementById("units-imperial").checked
+        ? "(inches)"
+        : "(cm)";
+    }
+
+    unitOptions.forEach((option) => option.addEventListener("change", updateHeightUnit));
+    updateHeightUnit();
+  </script>
+</body>
+</html>
