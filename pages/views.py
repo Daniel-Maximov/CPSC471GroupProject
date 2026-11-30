@@ -2,7 +2,7 @@ from django.db import connection, transaction
 from django.shortcuts import redirect, render
 from django.utils import timezone
 
-from src.helper import create_account_query, create_admin, check_admin_is_active
+from src.queries import create_account_query, create_admin, check_admin_is_active
 from django.contrib.auth.hashers import make_password, check_password
 from authentication.forms import CreateAccountForm, CreateAdminForm
 
@@ -97,13 +97,14 @@ def personal_records(request):
         cursor.execute(
             """
                 SELECT Name, Value, DateAchieved, IsEstimated, DerivedFromSetId, RecordType
-                FROM MEMBER 
-                JOIN PERSONAL_RECORD pr ON pr.MemberId = %s
-                JOIN EXERCISE e ON e.ExerciseId
-                WHERE pr.IsEstimated = %s  
+                FROM MEMBER m
+                JOIN PERSONAL_RECORD pr ON pr.MemberId = m.Id
+                JOIN EXERCISE e ON e.ExerciseId = pr.ExerciseId
+                WHERE m.Id = %s
+                    AND e.Name = %s
+                    AND pr.IsEstimated = %s
                     AND e.IsActive = %s
-                """
-            ,
+                """,
             [member[0], exercise, False, True],
         )
         personal_records = cursor.fetchall()

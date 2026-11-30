@@ -1,22 +1,6 @@
 from django.db import connection
 
-def create_account_query():
-    return """
-        INSERT INTO ACCOUNT (Username, Firstname, Middlename, Lastname, Email, Passwordhash)
-        VALUES (%s, %s, %s, %s, %s, %s)
-    """
-
-def create_admin():
-    return """
-        INSERT INTO ADMIN (AccountId, Role, PermissionLevel, DateHired)
-        VALUES (%s, %s, %s, %s)
-    """
-
-def create_member():
-    return """
-        INSERT INTO Member (AccountId, DOB, Sex, Height, TrainingExperienceLevel, PreferredUnits)
-        VALUES (%s, %s, %s, %s, %s, %s)
-    """
+# Helper queries
 
 def check_admin_is_active(account_id):
     with connection.cursor() as cursor:
@@ -49,6 +33,25 @@ def check_member_is_active(account_id):
             return False
         else:
             return True
+
+def create_account_query():
+    return """
+        INSERT INTO ACCOUNT (Username, Firstname, Middlename, Lastname, Email, Passwordhash)
+        VALUES (%s, %s, %s, %s, %s, %s)
+    """
+
+def create_admin():
+    return """
+        INSERT INTO ADMIN (AccountId, Role, PermissionLevel, DateHired)
+        VALUES (%s, %s, %s, %s)
+    """
+
+def create_member():
+    return """
+        INSERT INTO Member (AccountId, DOB, Sex, Height, TrainingExperienceLevel, PreferredUnits)
+        VALUES (%s, %s, %s, %s, %s, %s)
+    """
+
 
 
 def check_account_query():

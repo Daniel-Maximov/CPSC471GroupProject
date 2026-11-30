@@ -2,7 +2,7 @@ from django.contrib.auth.hashers import make_password, check_password
 from django.db import connection, transaction
 from django.shortcuts import redirect, render
 from .forms import CreateAccountForm, LoginForm, CreateMemberForm
-from src import helper
+from src import queries
 
 
 def create_account(request):
@@ -11,7 +11,7 @@ def create_account(request):
         with transaction.atomic():
             with connection.cursor() as cursor:
                 cursor.execute(
-                    helper.create_account_query(),
+                    queries.create_account_query(),
                     [
                         form.cleaned_data["username"],
                         form.cleaned_data["first_name"],
@@ -36,7 +36,7 @@ def login_account(request):
         if form.is_valid():
             with connection.cursor() as cursor:
                 cursor.execute(
-                    helper.check_account_query(),
+                    queries.check_account_query(),
                     [form.cleaned_data["username"]],
                 )
                 account = cursor.fetchone()
@@ -94,7 +94,7 @@ def member_setup(request):
         with transaction.atomic():
             with connection.cursor() as cursor:
                 cursor.execute(
-                    helper.create_member(),
+                    queries.create_member(),
                     [
                         account_id,
                         data["date_of_birth"],
@@ -112,7 +112,7 @@ def member_setup(request):
 def get_account_type(accountId):
     with connection.cursor() as cursor:
         cursor.execute(
-            helper.get_account_type_query(),
+            queries.get_account_type_query(),
             [accountId],
         )
         return cursor.fetchone()

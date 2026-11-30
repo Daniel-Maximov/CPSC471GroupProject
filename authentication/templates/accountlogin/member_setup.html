@@ -156,20 +156,33 @@
           <label class="choice">
             <input type="radio" name="sex" value="M" required
                    {% if form.sex.value == "M" %}checked{% endif %}>
-            Male (M)
+            Male
           </label>
           <label class="choice">
             <input type="radio" name="sex" value="F"
                    {% if form.sex.value == "F" %}checked{% endif %}>
-            Female (F)
+            Female
           </label>
           <label class="choice">
             <input type="radio" name="sex" value="O"
                    {% if form.sex.value == "O" %}checked{% endif %}>
-            Other (O)
+            Other
           </label>
         </div>
         {{ form.sex.errors }}
+      </fieldset>
+
+      <fieldset>
+        <legend>Preferred units</legend>
+        <div class="units-switch" role="radiogroup" aria-label="Preferred units">
+          <input id="units-metric" type="radio" name="preferred_units" value="1"
+                 {% if not form.preferred_units.value or form.preferred_units.value == "1" or form.preferred_units.value == 1 %}checked{% endif %}>
+          <label for="units-metric">Metric</label>
+          <input id="units-imperial" type="radio" name="preferred_units" value="2"
+                 {% if form.preferred_units.value == "2" or form.preferred_units.value == 2 %}checked{% endif %}>
+          <label for="units-imperial">Imperial</label>
+        </div>
+        {{ form.preferred_units.errors }}
       </fieldset>
 
       <div class="field">
@@ -190,19 +203,6 @@
         </select>
         {{ form.training_experience_level.errors }}
       </div>
-
-      <fieldset>
-        <legend>Preferred units</legend>
-        <div class="units-switch" role="radiogroup" aria-label="Preferred units">
-          <input id="units-metric" type="radio" name="preferred_units" value="1"
-                 {% if not form.preferred_units.value or form.preferred_units.value == "1" or form.preferred_units.value == 1 %}checked{% endif %}>
-          <label for="units-metric">Metric</label>
-          <input id="units-imperial" type="radio" name="preferred_units" value="2"
-                 {% if form.preferred_units.value == "2" or form.preferred_units.value == 2 %}checked{% endif %}>
-          <label for="units-imperial">Imperial</label>
-        </div>
-        {{ form.preferred_units.errors }}
-      </fieldset>
 
       <button type="submit">Save profile</button>
     </form>
