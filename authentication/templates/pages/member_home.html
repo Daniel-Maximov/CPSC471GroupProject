@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Home</title>
+  <title>{% block page_title %}Home{% endblock %}</title>
   <style>
     :root {
       color-scheme: dark;
@@ -153,6 +153,14 @@
 
     .tile h3 { margin: 0; font-size: 1.15rem; }
 
+    .tile-button {
+      width: 100%;
+      color: inherit;
+      font: inherit;
+      text-align: left;
+      cursor: pointer;
+    }
+
     .tile p {
       color: var(--muted);
       line-height: 1.6;
@@ -198,6 +206,7 @@
         <h3>Schedule Workout Sessions</h3>
         <p>Placeholder for a feature.</p>
       </div>
+      {% block admin_actions %}{% endblock %}
     </div>
   </main>
 </body>

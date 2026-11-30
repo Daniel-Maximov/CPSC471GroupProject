@@ -1,0 +1,14 @@
+{% extends "pages/member_home.html" %}
+
+{% block page_title %}Admin Home{% endblock %}
+
+{% block admin_actions %}
+  <a class="tile" href="{% url 'add_admin' %}">
+    <h3>Add Admin</h3>
+    <p>Create an administrator account.</p>
+  </a>
+  <button class="tile tile-button" type="button">
+    <h3>Add exercises</h3>
+    <p>Add exercises to the tracker.</p>
+  </button>
+{% endblock %}
