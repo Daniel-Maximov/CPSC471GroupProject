@@ -74,29 +74,79 @@
     h2 { margin: 0; font-size: 1.15rem; }
     .exercise-name { color: var(--muted); margin: 0.35rem 0 0; }
 
-    .legend { display: flex; flex-wrap: wrap; gap: 1rem; color: var(--muted); font-size: 0.85rem; }
-    .legend-item { display: inline-flex; align-items: center; gap: 0.5rem; }
-    .legend-line { width: 1.4rem; height: 3px; border-radius: 3px; }
-    .weight-line { background: var(--purple); }
-    .duration-line { background: var(--blue); }
+    .exercise-picker {
+      display: grid;
+      gap: 0.4rem;
+      min-width: min(100%, 220px);
+      color: var(--muted);
+      font-size: 0.85rem;
+    }
+
+    .exercise-picker select,
+    .exercise-picker input {
+      width: 100%;
+      padding: 0.7rem 0.85rem;
+      border: 1px solid rgba(177, 115, 255, 0.35);
+      border-radius: 8px;
+      color: var(--text);
+      background: #191a23;
+      font: inherit;
+    }
+
+    .exercise-picker select:focus-visible,
+    .exercise-picker input:focus-visible {
+      outline: 2px solid var(--purple);
+      outline-offset: 2px;
+    }
+
+    .form-submit {
+      align-self: end;
+      padding: 0.7rem 1rem;
+      border: 0;
+      border-radius: 8px;
+      color: white;
+      background: linear-gradient(110deg, var(--blue), var(--purple));
+      font: inherit;
+      font-weight: 600;
+      cursor: pointer;
+    }
 
     .chart-scroll { overflow-x: auto; }
-    svg { display: block; width: 100%; min-width: 620px; height: auto; }
-    .gridline { stroke: rgba(255, 255, 255, 0.1); stroke-width: 1; }
-    .axis-label, .session-label {
-      fill: #a7a5b5;
-      font: 12px system-ui, sans-serif;
+    #chartBox { position: relative; height: 360px; }
+
+    .record-switch {
+      display: inline-flex;
+      gap: 0.25rem;
+      margin-bottom: 1rem;
+      padding: 0.25rem;
+      border: 1px solid rgba(177, 115, 255, 0.3);
+      border-radius: 999px;
+      background: rgba(14, 15, 21, 0.65);
     }
-    .weight-path, .duration-path {
-      fill: none;
-      stroke-width: 4;
-      stroke-linecap: round;
-      stroke-linejoin: round;
+
+    .record-switch input {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      opacity: 0;
     }
-    .weight-path { stroke: var(--purple); }
-    .duration-path { stroke: var(--blue); }
-    .weight-dot { fill: var(--purple); stroke: #211b2c; stroke-width: 3; }
-    .duration-dot { fill: var(--blue); stroke: #1a1e2d; stroke-width: 3; }
+
+    .record-switch label {
+      padding: 0.55rem 1rem;
+      border-radius: 999px;
+      color: var(--muted);
+      cursor: pointer;
+    }
+
+    .record-switch input:checked + label {
+      color: white;
+      background: linear-gradient(110deg, var(--blue), var(--purple));
+    }
+
+    .record-switch input:focus-visible + label {
+      outline: 2px solid white;
+      outline-offset: 2px;
+    }
 
     .note {
       color: var(--muted);
@@ -127,68 +177,94 @@
     <section class="chart-card" aria-labelledby="chart-title">
       <div class="chart-header">
         <div>
-          <h2 id="chart-title">Bench Press</h2>
-          <p class="exercise-name">Weight lifted and exercise duration by session</p>
-        </div>
-        <div class="legend" aria-label="Chart legend">
-          <span class="legend-item"><span class="legend-line weight-line"></span>Weight (lb)</span>
-          <span class="legend-item"><span class="legend-line duration-line"></span>Duration (min)</span>
+          <h2 id="chart-title">Personal-record progress</h2>
+          <p class="exercise-name" id="chart-subtitle">Weight lifted over time</p>
         </div>
       </div>
+
+      <form method="get" class="chart-header">
+        <div class="exercise-picker">
+          {{ form.exercise_id.label_tag }}
+          {{ form.exercise_id }}
+          {{ form.exercise_id.errors }}
+        </div>
+        <div class="exercise-picker">
+          {{ form.pr_type.label_tag }}
+          {{ form.pr_type }}
+          {{ form.pr_type.errors }}
+        </div>
+        <button class="form-submit" type="submit">Show records</button>
+      </form>
 
       <div class="chart-scroll">
-        <svg viewBox="0 0 800 390" role="img" aria-labelledby="chart-title chart-description">
-          <desc id="chart-description">
-            Example bench press data across six sessions. Weight rises from 95 to 125 pounds,
-            and duration ranges from 18 to 27 minutes. The two measurements use separate scales.
-          </desc>
-
-          <line class="gridline" x1="72" y1="45" x2="728" y2="45" />
-          <line class="gridline" x1="72" y1="105" x2="728" y2="105" />
-          <line class="gridline" x1="72" y1="165" x2="728" y2="165" />
-          <line class="gridline" x1="72" y1="225" x2="728" y2="225" />
-          <line class="gridline" x1="72" y1="285" x2="728" y2="285" />
-
-          <text class="axis-label" x="12" y="49">140 lb</text>
-          <text class="axis-label" x="12" y="109">125 lb</text>
-          <text class="axis-label" x="12" y="169">110 lb</text>
-          <text class="axis-label" x="12" y="229">95 lb</text>
-          <text class="axis-label" x="12" y="289">80 lb</text>
-
-          <text class="axis-label" x="744" y="49">30 min</text>
-          <text class="axis-label" x="744" y="109">27 min</text>
-          <text class="axis-label" x="744" y="169">24 min</text>
-          <text class="axis-label" x="744" y="229">21 min</text>
-          <text class="axis-label" x="744" y="289">18 min</text>
-
-          <polyline class="weight-path" points="100,225 225,185 350,165 475,125 600,105 700,85" />
-          <polyline class="duration-path" points="100,285 225,225 350,245 475,165 600,205 700,105" />
-
-          <circle class="weight-dot" cx="100" cy="225" r="6" />
-          <circle class="weight-dot" cx="225" cy="185" r="6" />
-          <circle class="weight-dot" cx="350" cy="165" r="6" />
-          <circle class="weight-dot" cx="475" cy="125" r="6" />
-          <circle class="weight-dot" cx="600" cy="105" r="6" />
-          <circle class="weight-dot" cx="700" cy="85" r="6" />
-
-          <circle class="duration-dot" cx="100" cy="285" r="6" />
-          <circle class="duration-dot" cx="225" cy="225" r="6" />
-          <circle class="duration-dot" cx="350" cy="245" r="6" />
-          <circle class="duration-dot" cx="475" cy="165" r="6" />
-          <circle class="duration-dot" cx="600" cy="205" r="6" />
-          <circle class="duration-dot" cx="700" cy="105" r="6" />
-
-          <text class="session-label" x="80" y="325">Session 1</text>
-          <text class="session-label" x="205" y="325">Session 2</text>
-          <text class="session-label" x="330" y="325">Session 3</text>
-          <text class="session-label" x="455" y="325">Session 4</text>
-          <text class="session-label" x="580" y="325">Session 5</text>
-          <text class="session-label" x="680" y="325">Session 6</text>
-          <text class="axis-label" x="350" y="365">Workout session</text>
-        </svg>
+        <div id="chartBox">
+          <canvas id="pr_chart" role="img" aria-label="Line chart showing sample weight personal records"></canvas>
+        </div>
       </div>
-      <p class="note">Illustrative sample chart. Connect exercise-session records to display your actual progress.</p>
+      <p class="note" id="no-pr-message" hidden>No PRs yet, want to start?</p>
     </section>
   </main>
+
+  {{ chart_data|json_script:"pr-chart-data" }}
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script>
+    const chartData = JSON.parse(
+      document.getElementById('pr-chart-data').textContent
+    );
+    const chartCanvas = document.getElementById('pr_chart');
+
+    if (chartData && chartData.x_axis && chartData.y_axis) {
+      new Chart(chartCanvas, {
+        type: 'line',
+        data: {
+          labels: chartData.x_axis,
+          datasets: [{
+            label: chartData.y_label,
+            data: chartData.y_axis,
+            borderColor: '#c45cff',
+            backgroundColor: 'rgba(196, 92, 255, 0.18)',
+            borderWidth: 3,
+            pointRadius: 5,
+            pointHoverRadius: 8,
+            tension: 0.2,
+            fill: true
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          scales: {
+            x: {
+              title: {
+                display: true,
+                text: chartData.x_label || 'Date',
+                color: '#a7a5b5'
+              },
+              ticks: { color: '#a7a5b5' },
+              grid: { color: 'rgba(255, 255, 255, 0.08)' }
+            },
+            y: {
+              beginAtZero: true,
+              title: {
+                display: true,
+                text: chartData.y_label,
+                color: '#a7a5b5'
+              },
+              ticks: { color: '#a7a5b5' },
+              grid: { color: 'rgba(255, 255, 255, 0.1)' }
+            }
+          },
+          plugins: {
+            legend: { labels: { color: '#f7f5ff' } }
+          }
+        }
+      });
+    }
+    else{
+      document.getElementById('chartBox').hidden = true;
+      document.getElementById('no-pr-message').hidden = false;
+    }
+
+  </script>
 </body>
 </html>

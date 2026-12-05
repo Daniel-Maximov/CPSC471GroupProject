@@ -1,10 +1,17 @@
+import decimal
+
 from django.db import connection, transaction
 from django.shortcuts import redirect, render
 from django.utils import timezone
 
-from src.queries import create_account_query, create_admin, check_admin_is_active
+from src.queries import (
+    create_account_query,
+    create_admin,
+    check_admin_is_active,
+    check_member_is_active, get_member,
+)
 from django.contrib.auth.hashers import make_password, check_password
-from authentication.forms import CreateAccountForm, CreateAdminForm
+from authentication.forms import CreateAccountForm, CreateAdminForm, PRForm
 
 
 def home(request):
@@ -86,48 +93,85 @@ def _render_home(request, require_admin=False):
 
 def personal_records(request):
     account_id = request.session.get("AccountId")
-    if account_id is None:
+    if account_id is None or not check_member_is_active(account_id):
         return redirect("login")
 
     member = get_member(account_id)
-    # TODO User selects exercise
-    exercise = "pushups"
 
-    with connection.cursor() as cursor:
-        cursor.execute(
-            """
-                SELECT Name, Value, DateAchieved, IsEstimated, DerivedFromSetId, RecordType
-                FROM MEMBER m
-                JOIN PERSONAL_RECORD pr ON pr.MemberId = m.Id
-                JOIN EXERCISE e ON e.ExerciseId = pr.ExerciseId
-                WHERE m.Id = %s
-                    AND e.Name = %s
-                    AND pr.IsEstimated = %s
-                    AND e.IsActive = %s
+    if (member is None):
+        return redirect("login")
+
+    form = PRForm(request.GET or None)
+    chart_data = None
+
+    if request.GET and form.is_valid():
+        data = form.cleaned_data
+
+        exerciseId = data["exercise_id"]
+        PRType = data["pr_type"]
+
+        with connection.cursor() as cursor:
+            cursor.execute(
+                """
+                SELECT pr.Value, pr.DateAchieved, pr.RecordType
+                FROM PERSONAL_RECORD pr
+                JOIN EXERCISE e ON e.Id = pr.ExerciseId
+                WHERE pr.MemberId = %s
+                  AND e.Id = %s
+                  AND pr.RecordType = %s
+                  AND pr.IsEstimated = %s
+                  AND e.IsActive = %s
+                ORDER BY
+                pr.DateAchieved
                 """,
-            [member[0], exercise, False, True],
-        )
-        personal_records = cursor.fetchall()
-        display_weight_pr([row for row in personal_records if row[5] == "WEIGHT_PR"])
-        display_time_pr([row for row in personal_records if row[5] == "TIME_PR"])
+                [member[0], exerciseId, PRType, False, True],
+            )
+            pr_records = cursor.fetchall()
+            chart_data = display_pr(pr_records, member[1], PRType)
 
-    return render(request, "personrecord/pr.html")
-
-def get_member(account_id):
-    with connection.cursor() as cursor:
-        cursor.execute(
-        """
-            SELECT m.Id, m.PreferredUnits
-            FROM MEMBER m
-            JOIN ACCOUNT a on a.AccountId = %s
-            """,
-            [account_id],
-        )
-        return cursor.fetchone()
-
-def display_weight_pr(personal_weight_records):
-    print("")
+    return render(
+        request,
+        "personrecord/pr.html",
+        {"chart_data": chart_data, "form": form},
+    )
 
 
-def display_time_pr(personal_time_records):
-    print("")
+
+def display_pr(pr_record, member_preferred_units, PRType):
+    if not pr_record:
+        return {}
+
+    conversion_factor = 1.0
+    y_axis_label = ""
+
+    if (member_preferred_units not in ("kg", "lbs")):
+        member_preferred_units = "kg"
+
+    if (member_preferred_units == "lbs" and PRType == "WEIGHT_PR"):
+        conversion_factor = 2.2046226218
+        y_axis_label = "Weight (lbs)"
+
+    if (member_preferred_units == "kg" and PRType == "WEIGHT_PR"):
+        conversion_factor = 1.0
+        y_axis_label = "Weight (kg)"
+
+    if (PRType == "TIME_PR"):
+        conversion_factor = 1.0
+        y_axis_label = "Time (s)"
+
+    y_axis = []
+    for row in pr_record:
+        y_axis.append(float(row[0]) * conversion_factor)
+
+    x_axis = []
+    for row in pr_record:
+        x_axis.append(row[1].isoformat())
+
+    chart_date = {
+        "x_axis": x_axis,
+        "y_axis": y_axis,
+        "x_label" : "Date",
+        "y_label": y_axis_label,
+    }
+
+    return chart_date

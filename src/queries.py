@@ -52,8 +52,6 @@ def create_member():
         VALUES (%s, %s, %s, %s, %s, %s)
     """
 
-
-
 def check_account_query():
     return """
         SELECT AccountId, Passwordhash, IsActive
@@ -69,5 +67,54 @@ def get_account_type_query():
         FROM ACCOUNT a
         WHERE a.AccountId = %s;
     """
+
+def get_exercise_query():
+    with connection.cursor() as cursor:
+        cursor.execute(
+            """
+           SELECT e.Id, e.name
+           FROM EXERCISE e
+           WHERE e.IsActive = TRUE
+           """
+        )
+
+        exercises = cursor.fetchall()
+        return exercises
+
+
+def get_member(account_id):
+    with connection.cursor() as cursor:
+        cursor.execute(
+            """
+                SELECT m.Id, m.PreferredUnits
+                FROM MEMBER m
+                JOIN ACCOUNT a on a.AccountID = m.AccountId
+                WHERE m.AccountId = %s
+                """,
+            [account_id],
+        )
+
+        member = cursor.fetchone()
+        if (member is None):
+            return None
+        else:
+            return member
+
+def get_exercise_id(exercise_name):
+    with connection.cursor() as cursor:
+        cursor.execute(
+            """
+            SELECT e.Id
+            FROM EXERCISE e
+            Where e.Name = %s
+            """, [exercise_name]
+        )
+
+        exercise_id = cursor.fetchone()[0]
+
+        if exercise_id is None:
+            return None
+        else:
+            return exercise_id
 
 
