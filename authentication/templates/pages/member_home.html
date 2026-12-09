@@ -194,18 +194,14 @@
     </div>
 
     <div class="grid">
-      <div class="tile">
-        <h3>Browse Exercises</h3>
-        <p>Placeholder for a feature.</p>
-      </div>
       <a class="tile" href="{% url 'personal_records' %}">
         <h3>View Personal Records</h3>
         <p>View your lifting and workout progress.</p>
       </a>
-      <div class="tile">
+      <a class="tile" href="{% url 'workout_session' %}">
         <h3>Schedule Workout Sessions</h3>
-        <p>Placeholder for a feature.</p>
-      </div>
+        <p>Plan a session and choose exercises for your workout.</p>
+      </a>
       {% block admin_actions %}{% endblock %}
     </div>
   </main>

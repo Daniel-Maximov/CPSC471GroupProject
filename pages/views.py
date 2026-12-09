@@ -22,6 +22,25 @@ def admin_home(request):
     return _render_home(request, require_admin=True)
 
 
+def workout_session(request):
+    account_id = request.session.get("AccountId")
+    if account_id is None or not check_member_is_active(account_id):
+        return redirect("login")
+
+    with connection.cursor() as cursor:
+        cursor.execute(
+            """
+            SELECT Id, Name, MovementCategory, IsBodyWeight, Description
+            FROM EXERCISE
+            WHERE IsActive = TRUE
+            ORDER BY Name
+            """
+        )
+        exercises = cursor.fetchall()
+
+    return render(request, "pages/workoutsession/workout_session.html", {"exercises": exercises})
+
+
 def add_admin(request):
     account_id = request.session.get("AccountId")
     if account_id is None or not check_admin_is_active(account_id):
@@ -131,7 +150,7 @@ def personal_records(request):
 
     return render(
         request,
-        "personrecord/pr.html",
+        "pages/personrecord/pr.html",
         {"chart_data": chart_data, "form": form},
     )
 
