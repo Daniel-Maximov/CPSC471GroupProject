@@ -10,4 +10,5 @@ urlpatterns = [
     path("add-admin/", views.add_admin, name="add_admin"),
     path("personal-records/", views.personal_records, name="personal_records"),
     path("workout-session/", views.workout_session, name="workout_session"),
+    path("workout-session/submit/", views.submit_workout_session, name="submit_workout_session"),
 ]

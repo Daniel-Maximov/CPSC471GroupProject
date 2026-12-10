@@ -161,6 +161,10 @@
       border-color: var(--purple);
       box-shadow: 0 0 0 3px rgba(168, 85, 247, 0.22);
     }
+    .field input[aria-invalid="true"] {
+      border-color: rgba(239, 68, 68, 0.7);
+      box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.15);
+    }
 
     /* =========================================================
        Buttons: one base size, a few colour variants
@@ -318,7 +322,7 @@
     }
   </style>
 </head>
-<body>
+<body data-units="{{ preferred_units }}">
   <nav>
     <a class="brand" href="{% url 'home' %}">CPSC 471 Project</a>
     <a class="back-link" href="{% url 'home' %}">← Back to home</a>

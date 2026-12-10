@@ -29,11 +29,17 @@ function updateSetField(exerciseId, setId, field, value) {
 }
 
 function advanceSet(exerciseId, setId) {
+  const s = currentSession.findExercise(exerciseId)?.findSet(setId);
+  console.log("advanceSet", { reps: s?.reps, weight: s?.weight,
+                              repsValid: s?.repsValid, weightValid: s?.weightValid,
+                              isValid: s?.isValid });
+
+
   if (currentSession.status !== "active")
     return;
 
   const set = currentSession.findExercise(exerciseId)?.findSet(setId);
-  if (!set)
+  if (!set || !set.isValid)
     return;
 
   if (set.status === "idle") {
@@ -108,11 +114,32 @@ function bindEvents() {
       removeExerciseFromSession(removeExBtn.dataset.exerciseId);
   });
 
-  // Typing in a reps or weight input
   entriesEl.addEventListener("input", (e) => {
     const { exerciseId, setId, field } = e.target.dataset;
-    if (setId)
-      updateSetField(exerciseId, setId, field, e.target.value);
+    if (!setId)
+      return;
+    updateSetField(exerciseId, setId, field, e.target.value);
+
+    // Update this field and its set's button straight away, without a full re-render
+    const set = currentSession.findExercise(exerciseId)?.findSet(setId);
+    if (!set)
+      return;
+    e.target.setAttribute("aria-invalid", String(field === "reps" ? !set.repsValid : !set.weightValid));
+    const btn = e.target.closest(".set-object")?.querySelector(".set-toggle");
+    if (btn && !set.isValid)
+      btn.disabled = true;
+  });
+
+  entriesEl.addEventListener("change", (e) => {
+    if (!e.target.dataset.setId)
+      return;
+
+    setTimeout(() => {
+      const focusedId = document.activeElement?.id;
+      render();
+      if (focusedId)
+        document.getElementById(focusedId)?.focus();
+    }, 0);
   });
 }
 

@@ -38,6 +38,19 @@ export class WorkoutSet extends Timed {
       endedAt: toIso(this.endedAt),
     };
   }
+
+  get repsValid() {
+    return Number.isInteger(this.reps) && this.reps >= 1;
+  }
+
+  get weightValid() {
+    return this.weight === null ||                       // bodyweight exercise
+           (Number.isFinite(this.weight) && this.weight > 0 && this.weight < 10000);
+  }
+
+  get isValid() {
+    return this.repsValid && this.weightValid;
+  }
 }
 
 export class WorkoutSession extends Timed {

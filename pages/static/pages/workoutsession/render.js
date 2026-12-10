@@ -1,3 +1,5 @@
+const UNITS = document.body.dataset.units || "kg";
+
 const SET_BUTTON = {
   idle:   { text: "Start",  className: "button set-toggle" },
   active: { text: "Finish", className: "button set-toggle is-active" },
@@ -33,12 +35,17 @@ function el(tag, props = {}, ...children) {
   return node;
 }
 
+function isFieldInvalid(fieldName, set) {
+  return fieldName === "reps" ? !set.repsValid : !set.weightValid;
+}
+
 function numberField(label, fieldName, value, min, step, exercise, set) {
   const id = `set-${set.id}-${fieldName}`;
   return el("div", { className: "field" },
     el("label", { htmlFor: id, textContent: label }),
     el("input", {
       id, type: "number", min, step, value,
+      ariaInvalid: String(isFieldInvalid(fieldName, set)),
       dataset: { exerciseId: exercise.id, setId: set.id, field: fieldName },
     }),
   );
@@ -59,15 +66,16 @@ function renderSet(exercise, set, index, sessionActive, runningId) {
       : `Set ${index + 1}` }),
     el("div", { className: "set-fields" },
       numberField("Reps", "reps", set.reps, 1, 1, exercise, set),
-      exercise.isWeight && numberField("Weight", "weight", set.weight, 0, 0.5, exercise, set),
+      exercise.isWeight && numberField(`Weight (${UNITS})`, "weight", set.weight || "", 0, 0.5, exercise, set),
       el("div", { className: "field set-action" },
         el("button", {
           type: "button",
           className: btn.className,
           textContent: btn.text,
-          disabled: !sessionActive || blocked,
+          disabled: !sessionActive || blocked || !set.isValid,
           title: !sessionActive ? "Start the workout first"
                : blocked        ? "Finish the current set first"
+               : !set.isValid   ? "Reps must be at least 1 and weight above 0"
                : "",
           dataset: { exerciseId: exercise.id, setId: set.id },
         }),

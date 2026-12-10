@@ -110,11 +110,17 @@ def get_exercise_id(exercise_name):
             """, [exercise_name]
         )
 
-        exercise_id = cursor.fetchone()[0]
+        row = cursor.fetchone()
+        return row[0] if row else None
 
-        if exercise_id is None:
-            return None
-        else:
-            return exercise_id
+def get_active_exercises():
+    with connection.cursor() as cursor:
+        cursor.execute("""
+            SELECT Id, Name, MovementCategory, IsBodyWeight, Description
+            FROM EXERCISE
+            WHERE IsActive = TRUE
+            ORDER BY Name
+        """)
+        return cursor.fetchall()
 
 
