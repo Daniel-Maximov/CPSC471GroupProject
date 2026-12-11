@@ -18,6 +18,7 @@ from src.queries import (
     get_member,
     get_active_exercises,
 )
+from pages.constraint_queries import get_exercises_with_restrictions, get_excluded_exercise_ids
 
 def home(request):
     return _render_home(request)
@@ -48,6 +49,14 @@ def submit_workout_session(request):
     except (json.JSONDecodeError, ValueError) as err:
         return JsonResponse({"error": str(err)}, status=400)
 
+# Health constraints: refuse exercises the member should avoid right now
+    excluded = get_excluded_exercise_ids(member_id)
+    if any(int(ex["exerciseId"]) in excluded for ex in data["exercises"]):
+        return JsonResponse(
+            {"error": "One of these exercises is ruled out by your active health constraints."},
+            status=400,
+        )
+   
     # 3. Save session, sets and new PRs in one transaction
     try:
         session_id, new_prs = save_workout_session(member_id, data, units)
@@ -68,7 +77,7 @@ def workout_session(request):
     units = member[1] if member[1] in ("kg", "lbs") else "kg"
 
     return render(request, "pages/workoutsession/workout_session.html", {
-        "exercises": get_active_exercises(),
+        "exercises": get_exercises_with_restrictions(member[0]),
         "preferred_units": units,
     })
 

@@ -1,0 +1,38 @@
+<article class="constraint">
+  <div class="constraint-head">
+    <div>
+      <h3>
+        {% if c.region %}{{ c.region }}{% else %}{{ c.psychological_types|join:" & " }}{% endif %}
+      </h3>
+      <p class="meta">
+        Since {{ c.onset_date|date:"j M Y" }}
+        {% if c.expected_resolution_date %} · expected to resolve {{ c.expected_resolution_date|date:"j M Y" }}{% endif %}
+      </p>
+    </div>
+    <span class="severity">Severity {{ c.severity }}/5</span>
+  </div>
+
+  <div class="tags">
+    {% for kind in c.kinds %}<span class="tag">{{ kind }}</span>{% endfor %}
+    {% for t in c.psychological_types %}<span class="tag">{{ t }}</span>{% endfor %}
+  </div>
+
+  {% if c.movement_limitation %}<p class="detail"><strong>Limitation:</strong> {{ c.movement_limitation }}</p>{% endif %}
+  {% if c.psychological_description %}<p class="detail">{{ c.psychological_description }}</p>{% endif %}
+  {% if c.notes %}<p class="detail muted">{{ c.notes }}</p>{% endif %}
+
+  {% if c.restrictions %}
+    <div class="tags">
+      {% for r in c.restrictions %}
+        <span class="tag {% if r.level == 'Avoid' %}tag-avoid{% else %}tag-modify{% endif %}">{{ r.level }}: {{ r.exercise }}</span>
+      {% endfor %}
+    </div>
+  {% endif %}
+
+  {% if show_resolve %}
+    <form method="post" action="{% url 'resolve_health_constraint' c.id %}" style="margin-top: 0.9rem;">
+      {% csrf_token %}
+      <button type="submit" class="button button-secondary">Mark as resolved</button>
+    </form>
+  {% endif %}
+</article>

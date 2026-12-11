@@ -375,10 +375,13 @@
             <select id="exercise-catalogue" name="exercise">
               <option value="" selected disabled>Choose an exercise</option>
               {% for exercise in exercises %}
+              {% if exercise.5 != "EXCLUDED" %}
               <option value="{{ exercise.0 }}"
                       data-category="{{ exercise.2 }}"
                       data-bodyweight="{{ exercise.3|yesno:'Bodyweight,Weighted' }}"
-                      data-description="{{ exercise.4|default_if_none:'No description provided.' }}">{{ exercise.1 }}</option>
+                      data-restriction="{{ exercise.5|default_if_none:'' }}"
+                      data-description="{{ exercise.4|default_if_none:'No description provided.' }}">{{ exercise.1 }}{% if exercise.5 == "MODIFIED" %} (modify: health constraint){% endif %}</option>
+              {% endif %}
               {% empty %}
               <option value="" disabled>No active exercises available</option>
               {% endfor %}

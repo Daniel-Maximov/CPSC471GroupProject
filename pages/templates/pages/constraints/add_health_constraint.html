@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Add Health Constraint</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --text: #f7f5ff;
+      --muted: #a7a5b5;
+      --purple: #a855f7;
+      --blue: #4f7cff;
+      --accent: #d3a8ff;
+      --red: #ef4444;
+      --line: rgba(255, 255, 255, 0.08);
+      --line-strong: rgba(255, 255, 255, 0.14);
+    }
+    * { box-sizing: border-box; }
+    body {
+      min-height: 100vh;
+      margin: 0;
+      color: var(--text);
+      font-family: system-ui, sans-serif;
+      line-height: 1.45;
+      background:
+        radial-gradient(ellipse at 15% 0%, rgba(107, 54, 184, 0.18), transparent 36rem),
+        #101116;
+    }
+    nav {
+      display: flex; justify-content: space-between; align-items: center; gap: 1rem;
+      padding: 1rem max(1.25rem, calc((100% - 860px) / 2));
+      background: rgba(20, 21, 28, 0.88);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+    }
+    a { color: var(--accent); }
+    .brand { color: var(--text); font-weight: 700; text-decoration: none; }
+    .back-link { text-decoration: none; font-size: 0.9rem; }
+    main { max-width: 860px; margin: 3rem auto; padding: 0 1.25rem; }
+
+    .eyebrow { color: var(--accent); font-size: 0.75rem; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; }
+    h1 { margin: 0.5rem 0 0.35rem; font-size: clamp(1.8rem, 4vw, 2.3rem); }
+    h2 { margin: 0 0 0.25rem; font-size: 1.05rem; }
+    .muted { color: var(--muted); }
+    .heading { margin-bottom: 1.75rem; }
+    .heading p { margin: 0; color: var(--muted); }
+
+    fieldset.panel {
+      margin: 0 0 1.25rem; padding: clamp(1.1rem, 3vw, 1.6rem);
+      border: 1px solid rgba(177, 115, 255, 0.18); border-radius: 18px;
+      background: linear-gradient(145deg, rgba(33, 31, 45, 0.96), rgba(23, 24, 33, 0.98));
+    }
+    legend { padding: 0 0.4rem; font-weight: 700; }
+    .panel > p.muted { margin: 0 0 1rem; font-size: 0.875rem; }
+
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); gap: 1rem; }
+    .field { display: grid; gap: 0.4rem; margin-bottom: 1rem; }
+    .field label, .field > span { font-size: 0.8rem; font-weight: 600; color: #d9d5e6; }
+    input[type="date"], input[type="text"], select, textarea {
+      width: 100%; padding: 0.6rem 0.8rem; border: 1px solid var(--line-strong); border-radius: 10px;
+      color: var(--text); background: #16171f; font: inherit; font-size: 0.95rem;
+    }
+    textarea { resize: vertical; }
+    input:focus-visible, select:focus-visible, textarea:focus-visible {
+      outline: none; border-color: var(--purple); box-shadow: 0 0 0 3px rgba(168, 85, 247, 0.22);
+    }
+
+    .kind-toggle { display: flex; align-items: center; gap: 0.6rem; font-weight: 600; cursor: pointer; margin-bottom: 0.25rem; }
+    .kind-toggle input { width: 18px; height: 18px; accent-color: var(--purple); }
+    .kind-fields { margin-top: 1rem; padding-top: 1rem; border-top: 1px solid var(--line); }
+    .kind-fields ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 0.4rem; }
+    .kind-fields ul label { font-weight: 400; display: flex; gap: 0.5rem; align-items: start; }
+
+    table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+    th, td { padding: 0.5rem 0.4rem; border-bottom: 1px solid var(--line); text-align: left; }
+    th { color: var(--muted); font-weight: 600; font-size: 0.8rem; }
+    td select { max-width: 160px; padding: 0.4rem 0.6rem; }
+    .table-wrap { max-height: 420px; overflow-y: auto; }
+
+    .errorlist { margin: 0; padding: 0; list-style: none; color: #fca5a5; font-size: 0.85rem; }
+    .form-errors { margin-bottom: 1.25rem; padding: 0.8rem 1rem; border: 1px solid rgba(239, 68, 68, 0.4); border-radius: 12px; background: rgba(239, 68, 68, 0.08); }
+
+    .actions { display: flex; gap: 0.75rem; justify-content: flex-end; }
+    .button {
+      display: inline-flex; align-items: center; justify-content: center;
+      padding: 0.7rem 1.2rem; border: 1px solid transparent; border-radius: 10px;
+      color: #fff; background: linear-gradient(110deg, var(--blue), var(--purple));
+      font: inherit; font-weight: 600; text-decoration: none; cursor: pointer;
+    }
+    .button-secondary { background: transparent; border-color: rgba(255, 255, 255, 0.18); }
+  </style>
+</head>
+<body>
+  <nav>
+    <a class="brand" href="{% url 'home' %}">CPSC 471 Project</a>
+    <a class="back-link" href="{% url 'health_constraints' %}">← Back to constraints</a>
+  </nav>
+
+  <main>
+    <header class="heading">
+      <span class="eyebrow">Your health</span>
+      <h1>Add a constraint</h1>
+      <p>Tell us what's limiting your training. Physical, psychological, or both.</p>
+    </header>
+
+    <form method="post" novalidate>
+      {% csrf_token %}
+
+      {% if form.non_field_errors %}
+        <div class="form-errors">{{ form.non_field_errors }}</div>
+      {% endif %}
+
+      <!-- 1. The basics: HEALTH_CONSTRAINT -->
+      <fieldset class="panel">
+        <legend>Details</legend>
+        <div class="grid">
+          <div class="field">
+            <label for="{{ form.onset_date.id_for_label }}">Started on</label>
+            {{ form.onset_date }} {{ form.onset_date.errors }}
+          </div>
+          <div class="field">
+            <label for="{{ form.expected_resolution_date.id_for_label }}">Expected to resolve <span class="muted">(optional)</span></label>
+            {{ form.expected_resolution_date }} {{ form.expected_resolution_date.errors }}
+          </div>
+          <div class="field">
+            <label for="{{ form.severity_level.id_for_label }}">Severity</label>
+            {{ form.severity_level }} {{ form.severity_level.errors }}
+          </div>
+        </div>
+        <div class="field">
+          <label for="{{ form.notes.id_for_label }}">Notes <span class="muted">(optional)</span></label>
+          {{ form.notes }} {{ form.notes.errors }}
+        </div>
+      </fieldset>
+
+      <!-- 2. Kind: STRUCTURAL_CONSTRAINT and/or PSYCHOLOGICAL_CONSTRAINT -->
+      <fieldset class="panel">
+        <legend>What kind?</legend>
+        <p class="muted">Tick one or both. An injury often affects confidence too.</p>
+
+        <label class="kind-toggle">{{ form.is_structural }} Physical limitation (an injury, pain, or reduced mobility)</label>
+        <div class="kind-fields" data-kind="is_structural">
+          <div class="grid">
+            <div class="field">
+              <label for="{{ form.region_id.id_for_label }}">Body region</label>
+              {{ form.region_id }} {{ form.region_id.errors }}
+            </div>
+            <div class="field">
+              <label for="{{ form.movement_limitation.id_for_label }}">{{ form.movement_limitation.label }} <span class="muted">(optional)</span></label>
+              {{ form.movement_limitation }} {{ form.movement_limitation.errors }}
+            </div>
+          </div>
+          <p class="muted" style="margin: 0; font-size: 0.85rem;">
+            Exercises that target this region (or any part inside it) are flagged automatically.
+            You can override them below.
+          </p>
+        </div>
+
+        <label class="kind-toggle" style="margin-top: 1.25rem;">{{ form.is_psychological }} Psychological constraint</label>
+        <div class="kind-fields" data-kind="is_psychological">
+          <div class="field">
+            <span>Type</span>
+            {{ form.psychological_types }} {{ form.psychological_types.errors }}
+          </div>
+          <div class="field">
+            <label for="{{ form.psychological_description.id_for_label }}">{{ form.psychological_description.label }} <span class="muted">(optional)</span></label>
+            {{ form.psychological_description }} {{ form.psychological_description.errors }}
+          </div>
+        </div>
+      </fieldset>
+
+      <!-- 3. RESTRICTS -->
+      <fieldset class="panel">
+        <legend>Exercises this affects</legend>
+        <p class="muted">
+          <strong>Avoid</strong> hides an exercise from your workout log.
+          <strong>Modify</strong> keeps it, with a reminder to adjust it.
+          Your choice here overrides the automatic body-region check.
+        </p>
+        {% with rows=form.restriction_rows %}
+          {% if rows %}
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>Exercise</th><th>Effect</th></tr></thead>
+                <tbody>
+                  {% for name, field in rows %}
+                    <tr>
+                      <td><label for="{{ field.id_for_label }}">{{ name }}</label></td>
+                      <td>{{ field }}</td>
+                    </tr>
+                  {% endfor %}
+                </tbody>
+              </table>
+            </div>
+          {% else %}
+            <p class="muted">No exercises in the catalogue yet.</p>
+          {% endif %}
+        {% endwith %}
+      </fieldset>
+
+      <div class="actions">
+        <a class="button button-secondary" href="{% url 'health_constraints' %}">Cancel</a>
+        <button type="submit" class="button">Save constraint</button>
+      </div>
+    </form>
+  </main>
+
+  <script>
+    // Show each kind's fields only while its box is ticked. Without JavaScript, all fields stay visible.
+    document.querySelectorAll(".kind-fields").forEach((section) => {
+      const box = document.querySelector(`input[name="${section.dataset.kind}"]`);
+      const sync = () => { section.hidden = !box.checked; };
+      box.addEventListener("change", sync);
+      sync();
+    });
+  </script>
+</body>
+</html>
