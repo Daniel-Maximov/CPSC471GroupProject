@@ -153,14 +153,6 @@
 
     .tile h3 { margin: 0; font-size: 1.15rem; }
 
-    .tile-button {
-      width: 100%;
-      color: inherit;
-      font: inherit;
-      text-align: left;
-      cursor: pointer;
-    }
-
     .tile p {
       color: var(--muted);
       line-height: 1.6;
@@ -188,12 +180,13 @@
 
   <main>
     <div class="card">
-      <span class="eyebrow">Your training space</span>
+      <span class="eyebrow">{% block eyebrow %}Your training space{% endblock %}</span>
       <h1>Welcome, {{ account_username }}!</h1>
       <p>You're logged in. This is your home page.</p>
     </div>
 
     <div class="grid">
+      {% block member_actions %}
       <a class="tile" href="{% url 'personal_records' %}">
         <h3>View Personal Records</h3>
         <p>View your lifting and workout progress.</p>
@@ -202,6 +195,11 @@
         <h3>Schedule Workout Sessions</h3>
         <p>Plan a session and choose exercises for your workout.</p>
       </a>
+      <a class="tile" href="{% url 'goals' %}">
+        <h3>Schedule Goals</h3>
+        <p>Set a weight or time target for an exercise and pick a deadline.</p>
+      </a>
+      {% endblock %}
       {% block admin_actions %}{% endblock %}
     </div>
   </main>

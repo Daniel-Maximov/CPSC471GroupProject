@@ -146,7 +146,8 @@
       <div class="field">
         <label for="date_of_birth">Date of birth</label>
         <input id="date_of_birth" name="date_of_birth" type="date"
-               value="{{ form.date_of_birth.value|default:'' }}" required>
+               value="{{ form.date_of_birth.value|default:'' }}"
+               max="{% now 'Y-m-d' %}" required>
         {{ form.date_of_birth.errors }}
       </div>
 
@@ -175,11 +176,11 @@
       <fieldset>
         <legend>Preferred units</legend>
         <div class="units-switch" role="radiogroup" aria-label="Preferred units">
-          <input id="units-metric" type="radio" name="preferred_units" value="1"
-                 {% if not form.preferred_units.value or form.preferred_units.value == "1" or form.preferred_units.value == 1 %}checked{% endif %}>
+          <input id="units-metric" type="radio" name="preferred_units" value="kg"
+                 {% if form.preferred_units.value != "lbs" %}checked{% endif %}>
           <label for="units-metric">Metric</label>
-          <input id="units-imperial" type="radio" name="preferred_units" value="2"
-                 {% if form.preferred_units.value == "2" or form.preferred_units.value == 2 %}checked{% endif %}>
+          <input id="units-imperial" type="radio" name="preferred_units" value="lbs"
+                 {% if form.preferred_units.value == "lbs" %}checked{% endif %}>
           <label for="units-imperial">Imperial</label>
         </div>
         {{ form.preferred_units.errors }}
@@ -187,7 +188,7 @@
 
       <div class="field">
         <label for="height">Height <span id="height-unit">(cm)</span></label>
-        <input id="height" name="height" type="number" min="1" step="any"
+        <input id="height" name="height" type="number" min="1" step="1"
                value="{{ form.height.value|default:'' }}" required>
         {{ form.height.errors }}
       </div>

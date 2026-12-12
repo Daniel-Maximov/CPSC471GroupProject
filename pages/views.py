@@ -1,35 +1,123 @@
 import json
-from collections import defaultdict
+from urllib.parse import urlencode
 
 from django.contrib.auth.hashers import make_password
 from django.db import IntegrityError, connection, transaction
 from django.http import JsonResponse
 from django.shortcuts import redirect, render
+from django.urls import reverse
 from django.utils import timezone
 
-from authentication.forms import CreateAdminForm, PRForm
-from pages.helper import display_pr, to_db_datetime, pr_candidate, to_kg
+from authentication.forms import CreateAdminForm, PRForm, CreateExerciseForm, EditExerciseForm, MOVEMENT_CATEGORIES
+from pages.helper import display_pr
 from pages.validation import validate_session_json
-from src.queries import (
-    create_account_query,
-    create_admin,
+from src.queries.accounts import (
     check_admin_is_active,
     check_member_is_active,
+    get_account_summary,
+    get_account_type,
+    get_admin_id,
     get_member,
-    get_active_exercises,
+    insert_account,
+    insert_admin,
 )
+from src.queries.exercises import (
+    exercise_in_use,
+    get_active_exercises,
+    get_all_exercises,
+    get_exercise,
+    get_exercises_for_goal_type,
+    insert_exercise,
+    update_exercise,
+)
+from src.queries.personal_records import get_personal_records
+from src.queries.workouts import save_workout_session
 
-def home(request):
-    return _render_home(request)
+# ---------------------------------------------------------------------------
+# Admins
+# ---------------------------------------------------------------------------
 
-def admin_home(request):
-    return _render_home(request, require_admin=True)
+def add_admin(request):
+    account_id = request.session.get("AccountId")
+    if account_id is None or not check_admin_is_active(account_id):
+        return redirect("login")
+
+    form = CreateAdminForm(request.POST if request.method == "POST" else None)
+    if request.method == "POST" and form.is_valid():
+        data = form.cleaned_data
+        with transaction.atomic(), connection.cursor() as cursor:
+            new_account_id = insert_account(
+                cursor,
+                data["username"],
+                data["first_name"],
+                data["middle_name"] or None,
+                data["last_name"],
+                data["email"],
+                make_password(data["password"]),
+            )
+            insert_admin(
+                cursor,
+                new_account_id,
+                data["role"],
+                data["permission_level"],
+                timezone.localdate(),
+            )
+        return redirect("admin_home")
+
+    return render(request, "accountlogin/create_admin.html", {"form": form})
+
+# ---------------------------------------------------------------------------
+# Personal records
+# ---------------------------------------------------------------------------
+
+def personal_records(request):
+    account_id = request.session.get("AccountId")
+    if account_id is None or not check_member_is_active(account_id):
+        return redirect("login")
+
+    member = get_member(account_id)
+    if member is None:
+        return redirect("login")
+
+    form = PRForm(request.GET or None)
+    chart_data = None
+
+    if request.GET and form.is_valid():
+        exercise_id = form.cleaned_data["exercise_id"]
+        pr_type = form.cleaned_data["pr_type"]
+
+        pr_records = get_personal_records(member[0], exercise_id, pr_type)
+        chart_data = display_pr(pr_records, member[1], pr_type)
+
+    return render(request, "pages/personrecord/pr.html", {
+        "chart_data": chart_data,
+        "form": form,
+    })
+
+# ---------------------------------------------------------------------------
+# Workout sessions
+# ---------------------------------------------------------------------------
+
+def workout_session(request):
+    account_id = request.session.get("AccountId")
+    if account_id is None or not check_member_is_active(account_id):
+        return redirect("login")
+
+    member = get_member(account_id)                    # (MEMBER.Id, PreferredUnits)
+    if member is None:
+        return redirect("login")
+    units = member[1] if member[1] in ("kg", "lbs") else "kg"
+
+    return render(request, "pages/workoutsession/workout_session.html", {
+        "exercises": get_active_exercises(),
+        "preferred_units": units,
+    })
 
 def submit_workout_session(request):
-    """Receive the finished session as JSON and save it (session, sets, new PRs)."""
     if request.method != "POST":
         return JsonResponse({"error": "POST required."}, status=405)
 
+    # 1. Who is submitting?
     account_id = request.session.get("AccountId")
     if account_id is None or not check_member_is_active(account_id):
         return JsonResponse({"error": "Please log in again."}, status=401)
@@ -57,7 +145,45 @@ def submit_workout_session(request):
     # 4. Tell the browser what happened
     return JsonResponse({"sessionId": session_id, "newPersonalRecords": new_prs}, status=201)
 
-def workout_session(request):
+
+def home(request):
+    return _render_home(request)
+
+def admin_home(request):
+    return _render_home(request, require_admin=True)
+
+def _render_home(request, require_admin=False):
+    account_id = request.session.get("AccountId")
+    if account_id is None:
+        return redirect("login")
+
+    summary = get_account_summary(account_id)          # (is_active, username, is_admin)
+    if summary is None or not summary[0]:
+        request.session.flush()
+        return redirect("login")
+
+    is_admin, is_member = get_account_type(account_id)
+
+    if not is_admin and not is_member:
+        return redirect("member_setup")
+    if require_admin and not is_admin:
+        return redirect("home")
+
+    if is_admin and is_member:
+        template = "pages/admin_member_home.html"
+    elif is_admin:
+        template = "pages/admin_home.html"
+    else:
+        template = "pages/member_home.html"
+
+    return render(request, template, {"account_username": summary[1]})
+
+
+# ---------------------------------------------------------------------------
+# Goals
+# ---------------------------------------------------------------------------
+
+def goals(request):
     account_id = request.session.get("AccountId")
     if account_id is None or not check_member_is_active(account_id):
         return redirect("login")
@@ -67,217 +193,116 @@ def workout_session(request):
         return redirect("login")
     units = member[1] if member[1] in ("kg", "lbs") else "kg"
 
-    return render(request, "pages/workoutsession/workout_session.html", {
-        "exercises": get_active_exercises(),
+    return render(request, "pages/goal/goal.html", {
+        "weight_exercises": get_exercises_for_goal_type(False),
+        "time_exercises": get_exercises_for_goal_type(True),
         "preferred_units": units,
     })
 
-def add_admin(request):
+# ---------------------------------------------------------------------------
+# Exercises
+# ---------------------------------------------------------------------------
+
+def create_exercise(request):
     account_id = request.session.get("AccountId")
     if account_id is None or not check_admin_is_active(account_id):
         return redirect("login")
 
-    form = CreateAdminForm(request.POST if request.method == "POST" else None)
+    admin_id = get_admin_id(account_id)
+    if admin_id is None:
+        return redirect("login")
+
+    form = CreateExerciseForm(request.POST if request.method == "POST" else None)
+
     if request.method == "POST" and form.is_valid():
-        with transaction.atomic():
-            with connection.cursor() as cursor:
-                cursor.execute(
-                    create_account_query(),
-                    [
-                                form.cleaned_data["username"],
-                                form.cleaned_data["first_name"],
-                                form.cleaned_data["middle_name"] or None,
-                                form.cleaned_data["last_name"],
-                                form.cleaned_data["email"],
-                                make_password(form.cleaned_data["password"]),
-                            ],
-                )
-
-                cursor.execute(
-                    create_admin(),
-                        [
-                            cursor.lastrowid,
-                            form.cleaned_data["role"],
-                            form.cleaned_data["permission_level"],
-                            timezone.localdate()
-                        ]
-                )
-
-            return redirect("admin_home")
-    return render(request, "accountlogin/create_admin.html", {"form": form})
-
-
-def _render_home(request, require_admin=False):
-    account_id = request.session.get("AccountId")
-
-    if account_id is None:
-        return redirect("login")
-
-    with connection.cursor() as cursor:
-        cursor.execute(
-            """
-                SELECT a.AccountId, a.IsActive, a.Username, ad.Id
-                FROM ACCOUNT a
-                LEFT JOIN ADMIN ad ON ad.AccountId = a.AccountId
-                WHERE a.AccountId = %s
-                """,
-            [account_id],
-        )
-        account = cursor.fetchone()
-
-    if account is None or not account[1]:
-        request.session.flush()
-        return redirect("login")
-
-    is_admin = account[3] is not None
-    if require_admin and not is_admin:
-        return redirect("home")
-
-    template = "pages/admin_home.html" if is_admin else "pages/member_home.html"
-    return render(
-        request,
-        template,
-        {"account_username": account[2]},
-    )
-
-
-def personal_records(request):
-    account_id = request.session.get("AccountId")
-    if account_id is None or not check_member_is_active(account_id):
-        return redirect("login")
-
-    member = get_member(account_id)
-
-    if (member is None):
-        return redirect("login")
-
-    form = PRForm(request.GET or None)
-    chart_data = None
-
-    if request.GET and form.is_valid():
         data = form.cleaned_data
+        try:
+            with transaction.atomic(), connection.cursor() as cursor:
+                insert_exercise(
+                    cursor,
+                    data["name"],
+                    data["movement_category"],
+                    data["is_bodyweight"],
+                    data["description"] or None,
+                    admin_id,
+                    timezone.localdate(),
+                )
+        except IntegrityError:
+            form.add_error("name", "An exercise with this name already exists.")
+        else:
+            return redirect(f"{reverse('create_exercise')}?{urlencode({'created': data['name']})}")
 
-        exerciseId = data["exercise_id"]
-        PRType = data["pr_type"]
+    summary = get_account_summary(account_id)
+    return render(request, "pages/exercise/create_exercises.html", {
+        "form": form,
+        "categories": MOVEMENT_CATEGORIES,
+        "admin_username": summary[1] if summary else "",
+        "created_name": request.GET.get("created"),
+    })
 
-        with connection.cursor() as cursor:
-            cursor.execute(
-                """
-                SELECT pr.Value, pr.DateAchieved, pr.RecordType
-                FROM PERSONAL_RECORD pr
-                JOIN EXERCISE e ON e.Id = pr.ExerciseId
-                WHERE pr.MemberId = %s
-                  AND e.Id = %s
-                  AND pr.RecordType = %s
-                  AND pr.IsEstimated = FALSE
-                  AND pr.IsActive = TRUE
-                  AND e.IsActive = TRUE
-                ORDER BY
-                pr.DateAchieved
-                """,
-                [member[0], exerciseId, PRType],
-            )
-            pr_records = cursor.fetchall()
-            chart_data = display_pr(pr_records, member[1], PRType)
-
-    return render(
-        request,
-        "pages/personrecord/pr.html",
-        {"chart_data": chart_data, "form": form},
-    )
-
-def _member_id(request):
+def edit_exercise(request):
     account_id = request.session.get("AccountId")
-    if account_id is None or not check_member_is_active(account_id):
-        return None
-    member = get_member(account_id)
-    return member[0] if member else None
+    if account_id is None or not check_admin_is_active(account_id):
+        return redirect("login")
 
-def save_workout_session(member_id, session_json, units = "kg"):
-    with transaction.atomic(), connection.cursor() as cursor:
-        session_id = insert_workout_session(cursor, member_id, session_json)
-        saved_sets = insert_set_logs(cursor, session_id, session_json["exercises"], units)
-        new_prs = record_personal_records(cursor, member_id, saved_sets)
-    return session_id, new_prs
+    admin_id = get_admin_id(account_id)
+    if admin_id is None:
+        return redirect("login")
 
-def insert_workout_session(cursor, member_id, session_json):
-    cursor.execute(
-        "INSERT INTO `WORKOUT_SESSION` (`MemberId`, `StartedAt`, `EndedAt`, `Notes`) "
-        "VALUES (%s, %s, %s, %s)",
-        [
-            member_id,
-            to_db_datetime(session_json["startedAt"]),
-            to_db_datetime(session_json["endedAt"]),
-            (session_json.get("notes") or "").strip()[:500] or None,
-        ],
-    )
-    return cursor.lastrowid
+    selected, form, locked = None, None, False
 
-def insert_set_logs(cursor, session_id, exercises_json, units="kg"):
+    raw_id = request.GET.get("id")
+    if raw_id and raw_id.isdigit():
+        selected = get_exercise(int(raw_id))   # (Id, Name, Category, IsBodyWeight, Description, IsActive)
 
-    saved = []
-    set_number = defaultdict(int)
+    if selected:
+        exercise_id = selected[0]
+        locked = exercise_in_use(exercise_id)
 
-    for ex in exercises_json:
-        exercise_id = int(ex["exerciseId"])
-        for s in ex["sets"]:
-            set_number[exercise_id] += 1
-            reps = int(s["reps"])
-            weight = to_kg(s["weight"], units)          # None for bodyweight
-            started = to_db_datetime(s["startedAt"])
-            ended = to_db_datetime(s["endedAt"])
+        if request.method == "POST":
+            post = request.POST.copy()
+            if locked:
+                # Disabled radios aren't submitted, so keep the stored value
+                post["is_bodyweight"] = "true" if selected[3] else "false"
+            form = EditExerciseForm(post, exercise_id=exercise_id)
 
-            cursor.execute(
-                "INSERT INTO `SET_LOG` (`SessionId`, `ExerciseId`, `SetNumber`, `Reps`, `Weight`, "
-                "`StartedAt`, `EndedAt`) VALUES (%s, %s, %s, %s, %s, %s, %s)",
-                [session_id, exercise_id, set_number[exercise_id], reps, weight, started, ended],
+            if form.is_valid():
+                data = form.cleaned_data
+                try:
+                    with transaction.atomic(), connection.cursor() as cursor:
+                        update_exercise(
+                            cursor,
+                            exercise_id,
+                            data["name"],
+                            data["movement_category"],
+                            data["is_bodyweight"],
+                            data["description"] or None,
+                            data["is_active"],
+                            admin_id,
+                        )
+                except IntegrityError:
+                    form.add_error("name", "An exercise with this name already exists.")
+                else:
+                    return redirect(f"{reverse('edit_exercise')}?{urlencode({'id': exercise_id, 'saved': 1})}")
+        else:
+            form = EditExerciseForm(
+                initial={
+                    "name": selected[1],
+                    "is_bodyweight": "true" if selected[3] else "false",
+                    "movement_category": selected[2],
+                    "description": selected[4] or "",
+                    "is_active": bool(selected[5]),
+                },
+                exercise_id=exercise_id,
             )
-            saved.append({
-                "id": cursor.lastrowid,                 # new SET_LOG.Id → DerivedFromSetId
-                "exercise_id": exercise_id,
-                "reps": reps,
-                "weight": weight,                       # kg, so PRs are stored in kg
-                "started_at": started,
-                "ended_at": ended,
-            })
 
-    return saved
-
-def _current_best(cursor, member_id, exercise_id, record_type):
-    cursor.execute(
-        "SELECT MAX(`Value`) FROM `PERSONAL_RECORD` "
-        "WHERE `MemberId` = %s AND `ExerciseId` = %s AND `RecordType` = %s "
-        "AND `IsActive` = TRUE AND `IsEstimated` = FALSE",
-        [member_id, exercise_id, record_type],
-    )
-    return cursor.fetchone()[0]
-
-def record_personal_records(cursor, member_id, saved_sets):
-    best = {}
-    new_prs = []
-
-    for s in saved_sets:
-        candidate = pr_candidate(s)
-        if candidate is None:
-            continue
-        record_type, value, is_estimated, source_reps = candidate
-
-        key = (s["exercise_id"], record_type)
-        if key not in best:
-            best[key] = _current_best(cursor, member_id, s["exercise_id"], record_type)
-        if best[key] is not None and value <= best[key]:
-            continue
-
-        cursor.execute(
-            "INSERT INTO `PERSONAL_RECORD` (`MemberId`, `ExerciseId`, `RecordType`, `Value`, "
-            "`DateAchieved`, `SourceReps`, `IsEstimated`, `DerivedFromSetId`, `IsActive`) "
-            "VALUES (%s, %s, %s, %s, %s, %s, %s, %s, TRUE)",
-            [member_id, s["exercise_id"], record_type, value,
-             s["ended_at"].date(), source_reps, is_estimated, s["id"]],
-        )
-        best[key] = value
-        new_prs.append({"exerciseId": s["exercise_id"], "recordType": record_type,
-                        "value": float(value)})
-
-    return new_prs
-
+    summary = get_account_summary(account_id)
+    return render(request, "pages/exercise/edit_exercises.html", {
+        "exercises": get_all_exercises(),
+        "selected": selected,
+        "form": form,
+        "locked": locked,
+        "categories": MOVEMENT_CATEGORIES,
+        "admin_username": summary[1] if summary else "",
+        "saved": request.GET.get("saved") == "1",
+    })
