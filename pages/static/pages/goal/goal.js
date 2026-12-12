@@ -78,7 +78,7 @@ async function submitGoal() {
       throw new Error(data.error || `Server responded ${response.status}`);
 
     if (data.goal)
-      state.goals = [...state.goals, data.goal];      // show the new goal in the list
+      state.goals = [data.goal, ...state.goals];     // show the new goal in the list
     state.goal = new Goal();
     state.touched.clear();
     state.status = { text: "Goal saved!", kind: "success" };

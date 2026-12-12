@@ -307,7 +307,7 @@
     }
     .goal-card h3 { margin: 0; font-size: 1rem; }
     .goal-meta { margin: 0.3rem 0 0; color: var(--muted); font-size: 0.85rem; }
-    .goal-card.is-inactive { opacity: 0.6; }
+    .goal-card.is-finished { opacity: 0.7; }
 
     .badge {
       display: inline-block;
@@ -318,8 +318,9 @@
       letter-spacing: 0.04em;
       text-transform: uppercase;
     }
-    .badge-active   { background: rgba(34, 197, 94, 0.14);  color: #86efac; }
-    .badge-inactive { background: rgba(255, 255, 255, 0.08); color: var(--muted); }
+    .badge-in_progress { background: rgba(79, 124, 255, 0.16);  color: #b4c6ff; }
+    .badge-achieved    { background: rgba(34, 197, 94, 0.14);   color: #86efac; }
+    .badge-failed      { background: rgba(239, 68, 68, 0.14);   color: #fca5a5; }
     .badge-weight   { background: rgba(168, 85, 247, 0.14); color: var(--accent); }
     .badge-time     { background: rgba(79, 124, 255, 0.16); color: #b4c6ff; }
 
@@ -439,7 +440,7 @@
           <span class="step">2</span>
           <div>
             <h2 id="goal-list-title">Your goals</h2>
-            <p class="muted">Active goals are shown first.</p>
+            <p class="muted">Goals in progress first, nearest deadline first.</p>
           </div>
         </div>
       </div>
@@ -454,6 +455,7 @@
   <!-- Exercise lists for each goal type: [[Id, Name], ...] -->
   {{ weight_exercises|json_script:"weight-exercises" }}
   {{ time_exercises|json_script:"time-exercises" }}
+  {{ saved_goals|json_script:"saved-goals" }}
 
   <script type="module" src="{% static 'pages/goal/goal.js' %}"></script>
 </body>

@@ -1,6 +1,9 @@
 from collections import defaultdict
 from django.db import connection, transaction
+from django.utils import timezone
+
 from pages.helper import to_db_datetime, to_kg
+from .goals import mark_goals_achieved, mark_goals_failed
 from .personal_records import record_personal_records
 
 # ---------------------------------------------------------------------------
@@ -12,7 +15,9 @@ def save_workout_session(member_id, session_json, units="kg"):
         session_id = insert_workout_session(cursor, member_id, session_json)
         saved_sets = insert_set_logs(cursor, session_id, session_json["exercises"], units)
         new_prs = record_personal_records(cursor, member_id, saved_sets)
-    return session_id, new_prs
+        mark_goals_failed(cursor, member_id, timezone.localdate())
+        achieved_goals = mark_goals_achieved(cursor, member_id, saved_sets)
+    return session_id, new_prs, achieved_goals
 
 
 # ---------------------------------------------------------------------------

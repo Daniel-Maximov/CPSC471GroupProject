@@ -45,7 +45,7 @@ export class WorkoutSet extends Timed {
 
   get weightValid() {
     return this.weight === null ||                       // bodyweight exercise
-           (Number.isFinite(this.weight) && this.weight > 0 && this.weight < 10000);
+           (Number.isFinite(this.weight) && this.weight > 0 && this.weight < 1000);
   }
 
   get isValid() {
@@ -98,11 +98,12 @@ export class WorkoutSession extends Timed {
 }
 
 export class SessionExercise {
-  constructor({ exerciseId, name, isWeight }) {
+  constructor({ exerciseId, name, isWeight, warning = null }) {
     this.id = crypto.randomUUID();      // this entry in the session
     this.exerciseId = exerciseId;       // database id, for saving
     this.name = name;
     this.isWeight = isWeight;
+    this.warning = warning;             // health constraint label, display only
     this.sets = [];
 
     this.addSet();                      // start with one set

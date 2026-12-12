@@ -14,4 +14,9 @@ urlpatterns = [
     path("goals/", views.goals, name="goals"),
     path("exercises/create/", views.create_exercise, name="create_exercise"),
     path("exercises/edit/", views.edit_exercise, name="edit_exercise"),
+    path("goals/submit/", views.create_goal, name="create_goal"),
+    path("health-constraints/", views.health_constraints, name="health_constraints"),
+    path("health-constraints/submit/", views.submit_health_constraint, name="submit_health_constraint"),
+    path("health-constraints/<int:constraint_id>/resolve/", views.resolve_health_constraint,
+         name="resolve_health_constraint"),
 ]

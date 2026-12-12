@@ -70,14 +70,20 @@ function renderStatus(status) {
   box.className = "status-message" + (status ? ` is-${status.kind}` : "");
 }
 
-function formatTarget(goal, units) {
-  return goal.goalType === "TIME" ? `${goal.targetValue} s` : `${goal.targetValue} ${units}`;
+// 225 lbs is stored as 102.058 kg and comes back as 224.999 lbs, so round for display
+function formatNumber(value) {
+  return Number(Number(value).toFixed(1)).toString();
 }
 
-function renderGoalCard(goal, units) {
-  return el("article", { className: "goal-card" + (goal.isActive ? "" : " is-inactive") },
+function formatTarget(goal) {
+  return `${formatNumber(goal.targetValue)} ${goal.unit}`;      // unit comes from the server: kg, lbs or s
+}
+
+function renderGoalCard(goal) {
+  const finished = goal.status !== "IN_PROGRESS";
+  return el("article", { className: "goal-card" + (finished ? " is-finished" : "") },
     el("div", {},
-      el("h3", { textContent: `${goal.exerciseName}: ${formatTarget(goal, units)}` }),
+      el("h3", { textContent: `${goal.exerciseName}: ${formatTarget(goal)}` }),
       el("p", { className: "goal-meta",
                 textContent: `Created ${goal.dateCreated} · Deadline ${goal.deadline}` }),
     ),
@@ -85,22 +91,22 @@ function renderGoalCard(goal, units) {
       el("span", { className: `badge badge-${goal.goalType === "TIME" ? "time" : "weight"}`,
                    textContent: goal.goalType === "TIME" ? "Time" : "Weight" }),
       " ",
-      el("span", { className: `badge badge-${goal.isActive ? "active" : "inactive"}`,
-                   textContent: goal.isActive ? "Active" : "Inactive" }),
+      el("span", { className: `badge badge-${goal.status.toLowerCase()}`,
+                   textContent: goal.statusLabel }),
     ),
   );
 }
 
-function renderGoalList(goals, units) {
-  // Active goals first, then by nearest deadline
+function renderGoalList(goals) {
+  // Goals in progress first, then by nearest deadline
   const sorted = [...goals].sort((a, b) =>
-    (b.isActive - a.isActive) || a.deadline.localeCompare(b.deadline)
+    ((a.status === "IN_PROGRESS" ? 0 : 1) - (b.status === "IN_PROGRESS" ? 0 : 1)) ||
+    a.deadline.localeCompare(b.deadline)
   );
   fill(document.getElementById("goal-list"),
-       sorted.map(g => renderGoalCard(g, units)),
+       sorted.map(renderGoalCard),
        "No goals yet. Create your first one above.");
 }
-
 
 export function render(state) {
   renderGoalType(state.goal, state.units);
@@ -108,5 +114,5 @@ export function render(state) {
   renderFieldErrors(state.goal, state.touched, state.units);
   renderSaveButton(state.goal, state.submitting);
   renderStatus(state.status);
-  renderGoalList(state.goals, state.units);
+  renderGoalList(state.goals);
 }
