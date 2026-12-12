@@ -1,6 +1,6 @@
 from datetime import timezone as dt_timezone
 from decimal import Decimal, ROUND_HALF_UP
-
+from django.utils import timezone
 from django.utils.dateparse import parse_datetime
 
 KILOGRAM_TO_POUNDS = 2.2046226218
@@ -77,9 +77,15 @@ def to_kg(weight, units):
         weight = weight / Decimal(str(KILOGRAM_TO_POUNDS))
     return weight.quantize(THREE_DECIMALS)
 
+def from_kg(kg, units):
+    if kg is None:
+        return None
+    kg = Decimal(str(kg))
+    value = kg * Decimal(str(KILOGRAM_TO_POUNDS)) if units == "lbs" else kg
+    return value.quantize(THREE_DECIMALS)
+
 def pr_candidate(saved_set):
-    """Returns (record_type, value, is_estimated, source_reps), or None if the set can't be a PR."""
-    if saved_set["weight"] is not None:                     # weighted → Epley 1RM
+    if saved_set["weight"] is not None:
         if saved_set["reps"] > MAX_RELIABLE_REPS:
             return None
         value = epley_one_rep_max(saved_set["weight"], saved_set["reps"])
@@ -87,7 +93,10 @@ def pr_candidate(saved_set):
             return None
         return WEIGHT_PR, value, False, saved_set["reps"]
 
-    seconds = (saved_set["ended_at"] - saved_set["started_at"]).total_seconds()  # bodyweight → time
+    seconds = (saved_set["ended_at"] - saved_set["started_at"]).total_seconds()
     if seconds <= 0:
         return None
     return TIME_PR, Decimal(str(seconds)).quantize(THREE_DECIMALS), False, None
+
+def local_date(naive_utc):
+    return timezone.localtime(naive_utc.replace(tzinfo=dt_timezone.utc)).date()

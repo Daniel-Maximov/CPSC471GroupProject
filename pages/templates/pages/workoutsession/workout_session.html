@@ -270,6 +270,16 @@
       font-size: 0.75rem;
       font-weight: 600;
     }
+    .exercise-warning {
+      display: inline-block;
+      margin: 0.35rem 0 0 0.35rem;
+      padding: 0.1rem 0.55rem;
+      border-radius: 999px;
+      background: rgba(245, 158, 11, 0.14);
+      color: #fcd34d;
+      font-size: 0.75rem;
+      font-weight: 600;
+    }
 
     .set-list { display: grid; gap: 0.65rem; margin-top: 1rem; }
 
@@ -378,7 +388,8 @@
               <option value="{{ exercise.0 }}"
                       data-category="{{ exercise.2 }}"
                       data-bodyweight="{{ exercise.3|yesno:'Bodyweight,Weighted' }}"
-                      data-description="{{ exercise.4|default_if_none:'No description provided.' }}">{{ exercise.1 }}</option>
+                      data-description="{{ exercise.4|default_if_none:'No description provided.' }}"
+                      {% if exercise.5 %}label="{{ exercise.1 }} — {{ exercise.5 }}" data-warning="{{ exercise.5 }}"{% endif %}>{{ exercise.1 }}</option>
               {% empty %}
               <option value="" disabled>No active exercises available</option>
               {% endfor %}

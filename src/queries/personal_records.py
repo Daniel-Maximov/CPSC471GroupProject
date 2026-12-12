@@ -1,6 +1,5 @@
 from django.db import connection
-
-from pages.helper import pr_candidate
+from pages.helper import pr_candidate, local_date
 
 
 # ---------------------------------------------------------------------------
@@ -68,7 +67,7 @@ def record_personal_records(cursor, member_id, saved_sets):
             VALUES (%s, %s, %s, %s, %s, %s, %s, %s, TRUE)
             """,
             [member_id, saved_set["exercise_id"], record_type, value,
-             saved_set["ended_at"].date(), source_reps, is_estimated, saved_set["id"]],
+             local_date(saved_set["ended_at"]), source_reps, is_estimated, saved_set["id"]],
         )
         best[key] = value
         new_prs.append({"exerciseId": saved_set["exercise_id"], "recordType": record_type,

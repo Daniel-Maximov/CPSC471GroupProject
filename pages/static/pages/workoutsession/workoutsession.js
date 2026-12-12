@@ -85,6 +85,7 @@ function bindEvents() {
       exerciseId: option.value,
       name: option.textContent.trim(),
       isWeight: option.dataset.bodyweight === "Weighted",
+      warning: option.dataset.warning ?? null,     // e.g. "Modify · 2 Moderate · Structural"
     });
     select.selectedIndex = 0;
   });

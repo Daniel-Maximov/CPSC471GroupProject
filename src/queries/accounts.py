@@ -31,6 +31,16 @@ def check_member_is_active(account_id):
         )
         return cursor.fetchone() is not None
 
+def username_exists(username):
+    with connection.cursor() as cursor:
+        cursor.execute("SELECT 1 FROM ACCOUNT WHERE Username = %s", [username])
+        return cursor.fetchone() is not None
+
+
+def email_exists(email):
+    with connection.cursor() as cursor:
+        cursor.execute("SELECT 1 FROM ACCOUNT WHERE Email = %s", [email])
+        return cursor.fetchone() is not None
 
 # ---------------------------------------------------------------------------
 # Reads (open their own cursor)

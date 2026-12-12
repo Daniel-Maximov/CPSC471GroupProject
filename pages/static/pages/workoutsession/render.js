@@ -91,6 +91,8 @@ function renderExercise(exercise, sessionActive, runningId) {
         el("h4", { textContent: exercise.name }),
         el("p", { className: "exercise-category",
                   textContent: exercise.isWeight ? "Weighted" : "Bodyweight" }),
+        exercise.warning && el("p", { className: "exercise-warning",
+                                      textContent: `⚠ ${exercise.warning}` }),
       ),
       el("button", {
         type: "button",
