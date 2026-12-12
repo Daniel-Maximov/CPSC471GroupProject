@@ -11,4 +11,7 @@ urlpatterns = [
     path("personal-records/", views.personal_records, name="personal_records"),
     path("workout-session/", views.workout_session, name="workout_session"),
     path("workout-session/submit/", views.submit_workout_session, name="submit_workout_session"),
+    path("goals/", views.goals, name="goals"),
+    path("exercises/create/", views.create_exercise, name="create_exercise"),
+    path("exercises/edit/", views.edit_exercise, name="edit_exercise"),
 ]

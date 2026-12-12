@@ -1,6 +1,5 @@
 import decimal
-from datetime import timezone as dt_timezone
-
+from datetime import date
 from pages.helper import to_db_datetime
 
 MAX_EXERCISES = 50
@@ -93,4 +92,43 @@ def _validate_weight(value, label):
 
     if weight != weight.quantize(decimal.Decimal("0.001")):
         raise ValueError(f"{label} weight can have at most 3 decimal places.")
+
+GOAL_TYPES = ("WEIGHT", "TIME")
+
+
+def validate_goal_json(data, today):
+    """Check the goal JSON from the browser. Returns (exercise_id, goal_type, target, deadline).
+    Raises ValueError with a readable message."""
+    if not isinstance(data, dict):
+        raise ValueError("Request body must be a JSON object.")
+
+    exercise_id = data.get("exerciseId")
+    if isinstance(exercise_id, bool) or not isinstance(exercise_id, int) or exercise_id < 1:
+        raise ValueError("Choose an exercise.")
+
+    goal_type = data.get("goalType")
+    if goal_type not in GOAL_TYPES:
+        raise ValueError("Goal type must be WEIGHT or TIME.")
+
+    raw_target = data.get("targetValue")
+    if isinstance(raw_target, bool) or not isinstance(raw_target, (int, float)):
+        raise ValueError("Target value must be a number.")
+    try:
+        target = decimal.Decimal(str(raw_target))
+    except decimal.InvalidOperation:
+        raise ValueError("Target value must be a number.")
+    if not (0 < target < 10000):
+        raise ValueError("Target value must be above 0 and below 10000.")
+    if target != target.quantize(decimal.Decimal("0.001")):
+        raise ValueError("Target value can have at most 3 decimal places.")
+
+    raw_deadline = data.get("deadline")
+    try:
+        deadline = date.fromisoformat(raw_deadline)
+    except (TypeError, ValueError):
+        raise ValueError("Deadline must be a date (YYYY-MM-DD).")
+    if deadline < today:
+        raise ValueError("Deadline can't be in the past.")
+
+    return exercise_id, goal_type, target, deadline
 

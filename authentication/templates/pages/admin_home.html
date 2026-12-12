@@ -2,13 +2,21 @@
 
 {% block page_title %}Admin Home{% endblock %}
 
+{% block eyebrow %}Administration{% endblock %}
+
+{% block member_actions %}{% endblock %}
+
 {% block admin_actions %}
   <a class="tile" href="{% url 'add_admin' %}">
     <h3>Add Admin</h3>
     <p>Create an administrator account.</p>
   </a>
-  <button class="tile tile-button" type="button">
+  <a class="tile" href="{% url 'create_exercise' %}">
     <h3>Add exercises</h3>
     <p>Add exercises to the tracker.</p>
-  </button>
+  </a>
+  <a class="tile" href="{% url 'edit_exercise' %}">
+    <h3>Edit exercises</h3>
+    <p>Rename, recategorise or deactivate exercises.</p>
+  </a>
 {% endblock %}
