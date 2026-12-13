@@ -1,10 +1,13 @@
 from django.contrib import admin
-from django.urls import path, include
+from django.urls import path
 from pages import views
 
 urlpatterns = [
     path('admin/', admin.site.urls),
-    path("accounts/", include("authentication.urls")),
+    path("accounts/login/", views.login_account, name="login"),
+    path("accounts/create-account/", views.create_account, name="create_account"),
+    path("accounts/member-setup/", views.member_setup, name="member_setup"),
+    path("accounts/logout/", views.logout_account, name="logout"),
     path("", views.home, name="home"),
     path("admin-home/", views.admin_home, name="admin_home"),
     path("add-admin/", views.add_admin, name="add_admin"),

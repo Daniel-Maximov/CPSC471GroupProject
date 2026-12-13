@@ -204,9 +204,9 @@ def validate_constraint_json(data, today):
     if onset_date > today:
         raise ValueError("Onset date can't be in the future.")
 
-    expected_resolution = _optional_date(data.get("expectedResolutionDate"), "Expected resolution date")
-    if expected_resolution is not None and expected_resolution < onset_date:
-        raise ValueError("Expected resolution date can't be before the onset date.")
+    expected_resolution_date = _optional_date(data.get("expectedResolutionDate"), "Expected resolution date")
+    if expected_resolution_date is not None and expected_resolution_date <= today:
+        raise ValueError("Expected resolution date must be in the future.")
 
     # --- Affected exercises ---
     raw_restrictions = data.get("restrictions", [])
@@ -237,7 +237,7 @@ def validate_constraint_json(data, today):
         "severity_level": severity,
         "notes": notes,
         "onset_date": onset_date,
-        "expected_resolution_date": expected_resolution,
+        "expected_resolution_date": expected_resolution_date,
         "restrictions": restrictions,
     }
 

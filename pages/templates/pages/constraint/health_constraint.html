@@ -492,7 +492,8 @@
           <!-- Expected resolution date -->
           <div class="field">
             <label for="resolution-date">Expected resolution <span class="muted">(optional)</span></label>
-            <input id="resolution-date" type="date" data-field="expectedResolutionDate" data-touch="resolution">
+            <input id="resolution-date" type="date" data-field="expectedResolutionDate" data-touch="resolution"
+                   min="{{ min_resolution_date }}">
             <p class="field-error" id="resolution-date-error" aria-live="polite"></p>
           </div>
 

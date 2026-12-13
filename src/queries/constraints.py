@@ -10,9 +10,10 @@ EXCLUDED = 2          # member must avoid it (hidden from the workout page)
 RESTRICTION_LABELS = {MODIFIED: "Modify", EXCLUDED: "Avoid"}
 SEVERITY_LABELS = {1: "Severe", 2: "Moderate", 3: "Mild", 4: "Minimal"}   # 1 = most severe
 
-# A constraint is active until its expected resolution date has arrived.
+# Active = not resolved by the member AND its expected resolution date hasn't arrived.
 # %s is always today's date, passed in from Python (timezone.localdate()).
-ACTIVE_CONSTRAINT = "(hc.ExpectedResolutionDate IS NULL OR hc.ExpectedResolutionDate > %s)"
+ACTIVE_CONSTRAINT = ("(hc.IsActive = TRUE AND "
+                     "(hc.ExpectedResolutionDate IS NULL OR hc.ExpectedResolutionDate > %s))")
 
 
 # ---------------------------------------------------------------------------
@@ -25,7 +26,7 @@ def get_constraints(member_id, today):
             f"""
             SELECT hc.Id, hc.IsStructural, hc.IsPsychological, hc.IsIntrapersonal,
                    hc.IsInterpersonal, hc.MovementLimitation, hc.OnsetDate,
-                   hc.ExpectedResolutionDate, hc.SeverityLevel, hc.Notes
+                   hc.ExpectedResolutionDate, hc.SeverityLevel, hc.Notes, hc.IsActive
             FROM HEALTH_CONSTRAINT hc
             WHERE hc.MemberId = %s
             ORDER BY {ACTIVE_CONSTRAINT} DESC, hc.SeverityLevel, hc.OnsetDate DESC, hc.Id DESC
@@ -100,9 +101,8 @@ def get_exercises_with_restrictions(member_id, today):
         )
         return cursor.fetchall()
 
+
 def get_exercise_warnings(member_id, today):
-    """{exercise_id: {...}} for exercises an active constraint says to modify.
-    If several constraints affect one exercise: most severe level, all flags combined."""
     with connection.cursor() as cursor:
         cursor.execute(
             f"""
@@ -167,11 +167,11 @@ def resolve_constraint(cursor, constraint_id, member_id, today):
     cursor.execute(
         f"""
         UPDATE HEALTH_CONSTRAINT hc
-        SET hc.ExpectedResolutionDate = %s
+        SET hc.IsActive = FALSE
         WHERE hc.Id = %s
           AND hc.MemberId = %s
           AND {ACTIVE_CONSTRAINT}
         """,
-        [today, constraint_id, member_id, today],
+        [constraint_id, member_id, today],
     )
     return cursor.rowcount == 1
