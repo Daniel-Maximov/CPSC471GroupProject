@@ -168,9 +168,8 @@
 </head>
 <body>
   <nav>
-    <span class="brand">CPSC 471 Project</span>
+    <span class="brand">AdaptLift</span>
     <div class="user">
-      <span>Signed in as <strong>{{ account_username }}</strong></span>
       <form method="post" action="{% url 'logout' %}">
         {% csrf_token %}
         <button type="submit" class="logout-btn">Log out</button>
@@ -182,7 +181,6 @@
     <div class="card">
       <span class="eyebrow">{% block eyebrow %}Your training space{% endblock %}</span>
       <h1>Welcome, {{ account_username }}!</h1>
-      <p>You're logged in. This is your home page.</p>
     </div>
 
     <div class="grid">
