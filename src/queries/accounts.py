@@ -148,3 +148,22 @@ def insert_member(cursor, account_id, dob, sex, height, experience_level, prefer
         """,
         [account_id, dob, sex, height, experience_level, preferred_units],
     )
+
+# ---------------------------------------------------------------------------
+# Soft delete accounts
+# ---------------------------------------------------------------------------
+
+def deactivate_member_account(cursor, account_id):
+    # Only an active member who isn't also an admin
+    cursor.execute(
+        """
+        UPDATE ACCOUNT
+        SET IsActive = FALSE
+        WHERE AccountId = %s
+          AND IsActive = TRUE
+          AND EXISTS     (SELECT 1 FROM MEMBER m WHERE m.AccountId = %s)
+          AND NOT EXISTS (SELECT 1 FROM ADMIN ad WHERE ad.AccountId = %s)
+        """,
+        [account_id, account_id, account_id],
+    )
+    return cursor.rowcount == 1

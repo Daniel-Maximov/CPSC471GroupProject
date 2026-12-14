@@ -68,6 +68,20 @@
     }
 
     .logout-btn:hover { filter: brightness(1.12); transform: translateY(-1px); }
+    .deactivate-link {
+      padding: 0.6rem 1rem;
+      border: 1px solid rgba(239, 68, 68, 0.4);
+      border-radius: 9px;
+      color: #fca5a5;
+      font-weight: 650;
+      text-decoration: none;
+      transition: background 160ms ease, border-color 160ms ease;
+    }
+
+    .deactivate-link:hover {
+      background: rgba(239, 68, 68, 0.1);
+      border-color: rgba(239, 68, 68, 0.6);
+    }
 
     main {
       max-width: 1080px;
@@ -170,6 +184,9 @@
   <nav>
     <span class="brand">AdaptLift</span>
     <div class="user">
+      {% block account_actions %}
+      <a class="deactivate-link" href="{% url 'deactivate_account' %}">Deactivate account</a>
+      {% endblock %}
       <form method="post" action="{% url 'logout' %}">
         {% csrf_token %}
         <button type="submit" class="logout-btn">Log out</button>
@@ -200,6 +217,10 @@
       <a class="tile" href="{% url 'health_constraints' %}">
         <h3>Health Constraints</h3>
         <p>Record injuries and limitations, and choose exercises to modify or avoid.</p>
+      </a>
+      <a class="tile" href="{% url 'workout_history' %}">
+        <h3>Workout History</h3>
+        <p>See every workout you've logged, with each exercise and set.</p>
       </a>
       {% endblock %}
       {% block admin_actions %}{% endblock %}

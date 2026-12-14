@@ -98,5 +98,9 @@ def pr_candidate(saved_set):
         return None
     return TIME_PR, Decimal(str(seconds)).quantize(THREE_DECIMALS), False, None
 
+def local_datetime(naive_utc):
+    # Stored times are naive UTC (see to_db_datetime); convert to the app's local time
+    return timezone.localtime(naive_utc.replace(tzinfo=dt_timezone.utc))
+
 def local_date(naive_utc):
-    return timezone.localtime(naive_utc.replace(tzinfo=dt_timezone.utc)).date()
+    return local_datetime(naive_utc).date()

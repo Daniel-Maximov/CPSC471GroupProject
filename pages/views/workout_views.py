@@ -5,7 +5,7 @@ from django.http import JsonResponse
 from django.shortcuts import redirect, render
 from django.utils import timezone
 
-from pages.helper import from_kg
+from pages.helper import from_kg, local_datetime
 from pages.validation import validate_session_json
 from src.queries.accounts import check_member_is_active, get_member
 from src.queries.constraints import (
@@ -13,7 +13,8 @@ from src.queries.constraints import (
     get_exercise_warnings,
     get_exercises_with_restrictions,
 )
-from src.queries.workouts import save_workout_session
+
+from src.queries.workouts import get_workout_history, save_workout_session
 
 
 def _warning_label(w):
@@ -99,3 +100,40 @@ def submit_workout_session(request):
         "newPersonalRecords": new_prs,
         "achievedGoals": achieved_goals,
     }, status=201)
+
+def workout_history(request):
+    account_id = request.session.get("AccountId")
+    if account_id is None or not check_member_is_active(account_id):
+        return redirect("login")
+
+    member = get_member(account_id)                    # (MEMBER.Id, PreferredUnits)
+    if member is None:
+        return redirect("login")
+    units = member[1] if member[1] in ("kg", "lbs") else "kg"
+
+    # Group the flat rows into sessions → exercises → sets
+    sessions = {}
+    for (session_id, session_start, session_end, notes,
+         exercise_name, is_bodyweight, set_number, reps, weight, set_start, set_end) in get_workout_history(member[0]):
+        session = sessions.get(session_id)
+        if session is None:
+            session = sessions[session_id] = {
+                "started": local_datetime(session_start),
+                "minutes": max(1, round((session_end - session_start).total_seconds() / 60)),
+                "notes": notes,
+                "exercises": {},
+            }
+        exercise = session["exercises"].setdefault(
+            exercise_name, {"is_bodyweight": bool(is_bodyweight), "sets": []}
+        )
+        exercise["sets"].append({
+            "number": set_number,
+            "reps": reps,
+            "weight": from_kg(weight, units),          # None for bodyweight sets
+            "seconds": (set_end - set_start).total_seconds(),
+        })
+
+    return render(request, "pages/workoutsession/workout_history.html", {
+        "sessions": list(sessions.values()),
+        "units": units,
+    })

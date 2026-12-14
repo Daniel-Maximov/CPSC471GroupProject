@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Deactivate Account</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #0e0f14; --text: #f4f2fb; --muted: #9d9bab;
+      --line: rgba(255, 255, 255, 0.08); --line-strong: rgba(255, 255, 255, 0.14);
+      --accent: #c4a1ff; --red: #ef4444;
+    }
+    * { box-sizing: border-box; }
+    body {
+      min-height: 100vh; margin: 0; color: var(--text);
+      font-family: system-ui, -apple-system, "Segoe UI", sans-serif; line-height: 1.45;
+      background: radial-gradient(ellipse at 10% -10%, rgba(124, 58, 237, 0.22), transparent 38rem), var(--bg);
+    }
+    nav {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 0.9rem max(1.25rem, calc((100% - 960px) / 2));
+      border-bottom: 1px solid var(--line);
+    }
+    a { color: var(--accent); }
+    .brand { color: var(--text); font-weight: 700; text-decoration: none; }
+    main { max-width: 560px; margin: 2.75rem auto 4rem; padding: 0 1.25rem; }
+    .eyebrow { color: #fca5a5; font-size: 0.72rem; font-weight: 700; letter-spacing: 0.16em; text-transform: uppercase; }
+    h1 { margin: 0.4rem 0 0.35rem; font-size: 2rem; }
+    .muted { color: var(--muted); }
+    .panel {
+      margin-top: 1.5rem; padding: 1.5rem;
+      border: 1px solid rgba(239, 68, 68, 0.3); border-radius: 18px;
+      background: linear-gradient(160deg, rgba(32, 30, 44, 0.92), rgba(20, 21, 29, 0.96));
+    }
+    .panel p { margin: 0 0 1.25rem; }
+    .actions { display: flex; justify-content: flex-end; gap: 0.75rem; flex-wrap: wrap; }
+    .button {
+      display: inline-flex; align-items: center; height: 42px; padding: 0 1.1rem;
+      border: 1px solid var(--line-strong); border-radius: 10px; color: #fff;
+      background: #232430; font: inherit; font-size: 0.875rem; font-weight: 600;
+      text-decoration: none; cursor: pointer;
+    }
+    .button-danger { border-color: transparent; background: var(--red); }
+  </style>
+</head>
+<body>
+  <nav>
+    <a class="brand" href="{% url 'home' %}">AdaptLift</a>
+    <a href="{% url 'home' %}">← Back to home</a>
+  </nav>
+
+  <main>
+    <span class="eyebrow">Account</span>
+    <h1>Deactivate account</h1>
+    <p class="muted">Your workout history, personal records, goals and health constraints are kept, but you won't be able to log in. An admin can reactivate the account later.</p>
+
+    <form method="post" class="panel">
+      {% csrf_token %}
+      <p>Are you sure you want to deactivate your account?</p>
+      <div class="actions">
+        <a class="button" href="{% url 'home' %}">Cancel</a>
+        <button class="button button-danger" type="submit">Yes, I wish to deactivate my account</button>
+      </div>
+    </form>
+  </main>
+</body>
+</html>

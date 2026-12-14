@@ -8,6 +8,7 @@ urlpatterns = [
     path("accounts/create-account/", views.create_account, name="create_account"),
     path("accounts/member-setup/", views.member_setup, name="member_setup"),
     path("accounts/logout/", views.logout_account, name="logout"),
+    path("accounts/deactivate/", views.deactivate_account, name="deactivate_account"),
     path("", views.home, name="home"),
     path("admin-home/", views.admin_home, name="admin_home"),
     path("add-admin/", views.add_admin, name="add_admin"),
@@ -22,4 +23,5 @@ urlpatterns = [
     path("health-constraints/submit/", views.submit_health_constraint, name="submit_health_constraint"),
     path("health-constraints/<int:constraint_id>/resolve/", views.resolve_health_constraint,
          name="resolve_health_constraint"),
+    path("workout-history/", views.workout_history, name="workout_history"),
 ]

@@ -71,3 +71,20 @@ def insert_set_logs(cursor, session_id, exercises_json, units="kg"):
             })
 
     return saved
+
+def get_workout_history(member_id):
+    with connection.cursor() as cursor:
+        cursor.execute(
+            """
+            SELECT ws.Id, ws.StartedAt, ws.EndedAt, ws.Notes,
+                   e.Name, e.IsBodyWeight,
+                   sl.SetNumber, sl.Reps, sl.Weight, sl.StartedAt, sl.EndedAt
+            FROM WORKOUT_SESSION ws
+            JOIN SET_LOG sl  ON sl.SessionId = ws.Id
+            JOIN EXERCISE e  ON e.Id = sl.ExerciseId
+            WHERE ws.MemberId = %s
+            ORDER BY ws.StartedAt DESC, ws.Id DESC, sl.StartedAt, sl.Id
+            """,
+            [member_id],
+        )
+        return cursor.fetchall()
