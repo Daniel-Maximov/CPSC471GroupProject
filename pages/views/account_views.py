@@ -3,7 +3,8 @@ from django.db import connection, transaction
 from django.shortcuts import redirect, render
 
 from pages.forms import CreateAccountForm, LoginForm
-from src.queries.accounts import get_account_type, get_login_account, insert_account
+from src.queries.accounts import get_account_type, get_login_account, insert_account, check_member_is_active, \
+    deactivate_member_account
 
 
 def create_account(request):
@@ -58,3 +59,20 @@ def logout_account(request):
     if request.method == "POST":
         request.session.flush()
     return redirect("login")
+
+def deactivate_account(request):
+    account_id = request.session.get("AccountId")
+    if account_id is None or not check_member_is_active(account_id):
+        return redirect("login")                         # members only
+
+    is_admin, _ = get_account_type(account_id) or (False, False)
+    if is_admin:
+        return redirect("home")                          # admins are deactivated by other admins
+
+    if request.method == "POST":                         # clicked "Yes"
+        with connection.cursor() as cursor:
+            deactivate_member_account(cursor, account_id)
+        request.session.flush()                          # log out
+        return redirect("login")
+
+    return render(request, "pages/account/deactivate_account.html")

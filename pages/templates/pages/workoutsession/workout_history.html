@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Workout History</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #0e0f14; --text: #f4f2fb; --muted: #9d9bab;
+      --line: rgba(255, 255, 255, 0.08); --line-strong: rgba(255, 255, 255, 0.14);
+      --surface: #16171f; --surface-2: #1c1d27; --accent: #c4a1ff;
+    }
+    * { box-sizing: border-box; }
+    body {
+      min-height: 100vh; margin: 0; color: var(--text);
+      font-family: system-ui, -apple-system, "Segoe UI", sans-serif; line-height: 1.45;
+      background:
+        radial-gradient(ellipse at 10% -10%, rgba(124, 58, 237, 0.22), transparent 38rem),
+        radial-gradient(ellipse at 110% 40%, rgba(59, 91, 219, 0.14), transparent 34rem),
+        var(--bg);
+    }
+    nav {
+      position: sticky; top: 0; z-index: 10;
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 0.9rem max(1.25rem, calc((100% - 960px) / 2));
+      background: rgba(14, 15, 20, 0.8); border-bottom: 1px solid var(--line); backdrop-filter: blur(14px);
+    }
+    a { color: var(--accent); }
+    .brand { color: var(--text); font-weight: 700; text-decoration: none; }
+    .back-link { text-decoration: none; font-size: 0.9rem; }
+    main { max-width: 960px; margin: 2.75rem auto 4rem; padding: 0 1.25rem; }
+    .eyebrow { color: var(--accent); font-size: 0.72rem; font-weight: 700; letter-spacing: 0.16em; text-transform: uppercase; }
+    h1 { margin: 0.4rem 0 0.35rem; font-size: clamp(1.8rem, 4vw, 2.4rem); }
+    .subheading { margin: 0 0 1.75rem; color: var(--muted); }
+    .muted { color: var(--muted); }
+
+    .session {
+      margin-bottom: 1.25rem; border: 1px solid rgba(177, 115, 255, 0.16); border-radius: 18px;
+      background: linear-gradient(160deg, rgba(32, 30, 44, 0.92), rgba(20, 21, 29, 0.96));
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.3);
+    }
+    .session-header {
+      display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; flex-wrap: wrap;
+      padding: 1.1rem 1.5rem; border-bottom: 1px solid var(--line);
+    }
+    .session-header h2 { margin: 0; font-size: 1.05rem; }
+    .session-meta { color: var(--muted); font-size: 0.85rem; }
+    .session-body { display: grid; gap: 0.9rem; padding: 1.25rem 1.5rem; }
+    .notes { margin: 0; color: #c9c5d6; font-size: 0.9rem; font-style: italic; }
+
+    .exercise { border: 1px solid var(--line); border-radius: 12px; background: var(--surface-2); overflow: hidden; }
+    .exercise h3 { margin: 0; padding: 0.7rem 1rem; font-size: 0.95rem; border-bottom: 1px solid var(--line); }
+    .badge {
+      margin-left: 0.4rem; padding: 0.1rem 0.5rem; border-radius: 999px;
+      background: rgba(168, 85, 247, 0.14); color: var(--accent); font-size: 0.72rem; font-weight: 600;
+    }
+    table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
+    th, td { padding: 0.5rem 1rem; text-align: left; }
+    th { color: var(--muted); font-size: 0.72rem; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; }
+    tbody tr + tr td { border-top: 1px solid var(--line); }
+    td { font-variant-numeric: tabular-nums; }
+
+    .empty {
+      padding: 2rem 1.5rem; border: 1px dashed rgba(177, 115, 255, 0.28); border-radius: 12px;
+      color: var(--muted); text-align: center;
+    }
+  </style>
+</head>
+<body>
+  <nav>
+    <a class="brand" href="{% url 'home' %}">AdaptLift</a>
+    <a class="back-link" href="{% url 'home' %}">← Back to home</a>
+  </nav>
+
+  <main>
+    <span class="eyebrow">Training log</span>
+    <h1>Workout History</h1>
+    <p class="subheading">Every workout you've logged, newest first.</p>
+
+    {% for session in sessions %}
+      <section class="session">
+        <div class="session-header">
+          <h2>{{ session.started|date:"l, F j, Y" }}</h2>
+          <span class="session-meta">{{ session.started|date:"g:i A" }} · {{ session.minutes }} min</span>
+        </div>
+        <div class="session-body">
+          {% if session.notes %}<p class="notes">“{{ session.notes }}”</p>{% endif %}
+
+          {% for name, exercise in session.exercises.items %}
+            <div class="exercise">
+              <h3>{{ name }}<span class="badge">{{ exercise.is_bodyweight|yesno:"Unloaded,Loaded" }}</span></h3>
+              <table>
+                <thead>
+                  <tr>
+                    <th>Set</th>
+                    <th>Reps</th>
+                    {% if not exercise.is_bodyweight %}<th>Weight ({{ units }})</th>{% endif %}
+                    <th>Time</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {% for set in exercise.sets %}
+                    <tr>
+                      <td>{{ set.number }}</td>
+                      <td>{{ set.reps }}</td>
+                      {% if not exercise.is_bodyweight %}<td>{{ set.weight|floatformat:"-1" }}</td>{% endif %}
+                      <td>{{ set.seconds|floatformat:1 }} s</td>
+                    </tr>
+                  {% endfor %}
+                </tbody>
+              </table>
+            </div>
+          {% endfor %}
+        </div>
+      </section>
+    {% empty %}
+      <p class="empty">No workouts yet. <a href="{% url 'workout_session' %}">Log your first one.</a></p>
+    {% endfor %}
+  </main>
+</body>
+</html>
